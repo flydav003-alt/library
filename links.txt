@@ -1,1 +1,3 @@
 K線圖分析 https://flydav003-alt.github.io/k-line/
+AI即時新聞 https://davnews.streamlit.app/
+奇摩 https://tw.yahoo.com/
