@@ -4,46 +4,46 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>資料庫｜金融分析</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark}
+:root{color-scheme:light;--ink:#2a1a5e}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:#f2f4ff;font-family:"Noto Sans TC",sans-serif;overflow-x:hidden;
- background:radial-gradient(60% 50% at 15% 0%,#3b146e 0,transparent 70%),radial-gradient(50% 50% at 95% 20%,#06495c 0,transparent 70%),radial-gradient(60% 40% at 50% 110%,#5c1540 0,transparent 70%),#070813;background-attachment:fixed}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Noto Sans TC",sans-serif;background:linear-gradient(120deg,#ffe3f4,#dff6ff,#fff6c9,#e9e0ff,#d6fff0);background-size:400% 400%;animation:bg 16s ease infinite}
+@keyframes bg{50%{background-position:100% 50%}}
 canvas{position:fixed;inset:0;pointer-events:none}
 main{position:relative;max-width:1040px;margin:auto;padding:2rem 1.2rem 5rem}
-.home{color:#38efff;text-decoration:none;border:1px solid #38efff66;border-radius:99px;padding:.4rem 1.1rem}
-.home:hover{box-shadow:0 0 20px #38efff88}
-h1{font-family:"Noto Serif TC",serif;font-size:clamp(3.6rem,13vw,7.5rem);text-align:center;margin:1rem 0 0;letter-spacing:.12em;
- background:linear-gradient(100deg,#f7d67a,#ff4d8d,#c084fc,#38efff,#f7d67a) 0/250%;-webkit-background-clip:text;background-clip:text;color:transparent;
- filter:drop-shadow(0 0 26px #c084fc77);animation:flow 7s linear infinite}
+.home{display:inline-block;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(90deg,#ff4fa3,#7b5cff);border-radius:99px;padding:.45rem 1.3rem;box-shadow:0 6px 18px #7b5cff55}
+header{text-align:center;padding:1rem 0}
+h1{font-size:clamp(3.6rem,13vw,7.5rem);font-weight:900;margin:0;letter-spacing:.1em;padding-left:.1em;background:linear-gradient(100deg,#ff2e93,#ff8a00,#7b2cff,#009dff,#ff2e93) 0/250%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 14px #ff4fa355);animation:flow 5s linear infinite}
 @keyframes flow{to{background-position:250%}}
-.sub{text-align:center;color:#b6bbdd;margin:0 0 2rem}
-input{display:block;width:min(560px,100%);margin:auto;padding:.9rem 1.5rem;font:inherit;color:#fff;background:#ffffff0d;border:1px solid #ffffff2b;border-radius:99px;outline:none;backdrop-filter:blur(10px)}
-input:focus{border-color:#38efff;box-shadow:0 0 28px #38efff55}
-#tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin:1.4rem 0 2rem}
-button{font:inherit;cursor:pointer;color:#d7daf5;background:#ffffff0a;border:1px solid #ffffff24;border-radius:99px;padding:.35rem 1.2rem}
-button:focus-visible{outline:2px solid #38efff}
-button[aria-pressed=true]{background:linear-gradient(90deg,#ff4d8d,#9333ea);border-color:transparent;color:#fff;box-shadow:0 0 22px #ff4d8d88}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:1.3rem}
-.card{--c:#38efff;--x:50%;--y:50%;position:relative;min-height:180px;padding:1.5rem;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:inherit;border-radius:20px;border:1px solid transparent;
- background:radial-gradient(240px at var(--x) var(--y),color-mix(in srgb,var(--c) 30%,transparent),transparent) padding-box,linear-gradient(#10122a,#10122a) padding-box,linear-gradient(140deg,var(--c),#ffffff14 40%,#ffffff14 60%,var(--c)) border-box;
- transition:transform .15s,box-shadow .3s}
-.card:hover,.card:focus-visible{box-shadow:0 14px 50px color-mix(in srgb,var(--c) 45%,transparent)}
-.tag{position:absolute;top:1.1rem;left:1.5rem;color:var(--c);font-size:.85rem}
-.icon{position:absolute;top:.6rem;right:1.2rem;font:900 3.8rem "Noto Serif TC",serif;color:var(--c);opacity:.28;text-shadow:0 0 24px var(--c)}
-.card b{font-size:1.35rem}
-.card small{color:#aeb3d6;font-size:.95rem}
-.empty{text-align:center;grid-column:1/-1;color:#b6bbdd}
-@media(prefers-reduced-motion:reduce){h1{animation:none}canvas{display:none}}
+.sub{font-weight:700;margin:0}
+input{display:block;width:min(520px,100%);margin:1rem auto;padding:.9rem 1.5rem;font:inherit;color:var(--ink);border:3px solid transparent;border-radius:99px;outline:none;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#ff4fa3,#ffc400,#00c2ff,#7b5cff) border-box;box-shadow:0 10px 28px #7b5cff33}
+#tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin:1.4rem 0 2rem}
+button{font:inherit;font-weight:700;cursor:pointer;color:var(--ink);background:#ffffffcc;border:0;border-radius:99px;padding:.5rem 1.5rem;box-shadow:0 4px 12px #2a1a5e1f}
+button[aria-pressed=true]{color:#fff;background:linear-gradient(90deg,#d6246f,#7b2cff)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:1.5rem}
+.card{position:relative;overflow:hidden;min-height:200px;padding:1.6rem;display:flex;flex-direction:column;justify-content:flex-end;gap:.3rem;text-decoration:none;color:#1d1040;overflow-wrap:anywhere;border:3px solid #fff;border-radius:28px;background:linear-gradient(135deg,#ff9ac8,#ffd36e);box-shadow:0 14px 30px #ff4fa344;transition:transform .3s cubic-bezier(.3,1.8,.5,1),box-shadow .3s}
+.card:nth-child(5n+2){background:linear-gradient(135deg,#7ee8fa,#a6b8ff)}
+.card:nth-child(5n+3){background:linear-gradient(135deg,#b8ff8f,#4fe0d0)}
+.card:nth-child(5n+4){background:linear-gradient(135deg,#d9a8ff,#ff9ecf)}
+.card:nth-child(5n){background:linear-gradient(135deg,#ffe95c,#ffa25c)}
+.card::after{content:"";position:absolute;top:-50%;left:-70%;width:40%;height:200%;background:#ffffffaa;transform:rotate(25deg);filter:blur(10px);transition:left .7s}
+.card:hover{transform:translateY(-10px) rotate(-1.5deg) scale(1.03);box-shadow:0 24px 45px #7b2cff55}
+.card:hover::after{left:140%}
+.icon{position:absolute;top:-.6rem;right:.8rem;font-size:6rem;font-weight:900;color:#fff;opacity:.8}
+.card b{font-size:1.4rem}
+.tag{position:absolute;top:1.2rem;left:1.4rem;background:#ffffffd9;border-radius:99px;padding:.15rem .9rem;font-size:.85rem;font-weight:700}
+.empty{grid-column:1/-1;text-align:center}
+@media(prefers-reduced-motion:reduce){body,h1{animation:none}canvas{display:none}.card{transition:none}}
 </style>
 </head>
 <body>
 <canvas id="sky"></canvas>
 <main>
   <a class="home" id="home">回主頁</a>
-  <h1>資料庫</h1>
-  <p class="sub">報告、工具與常用連結</p>
+  <header><h1>資料庫</h1>
+  <p class="sub">報告、工具與常用連結</p></header>
   <input id="q" type="search" placeholder="搜尋標題或說明" aria-label="搜尋">
   <div id="tabs"></div>
   <div id="list"></div>
@@ -54,9 +54,7 @@ const API = "https://api.github.com/repos/flydav003-alt/library/contents/files";
 let ITEMS = [];
 
 const $ = id => document.getElementById(id);
-const COLORS = ["#38efff","#ff4d8d","#f7d67a","#a3ff6e","#c084fc"];
 const types = ["報告", "連結"];
-const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
 let cur = "全部";
 $("home").href = HOME;
 function el(tag, text, cls){ const e = document.createElement(tag); e.textContent = text || ""; if(cls) e.className = cls; return e; }
@@ -71,14 +69,7 @@ function render(){
   const cards = ITEMS.filter(i => (cur === "全部" || i.type === cur) && (i.title + i.desc).toLowerCase().includes(q)).map(i => {
     const a = el("a","","card");
     a.href = i.url; a.target = "_blank"; a.rel = "noopener";
-    a.style.setProperty("--c", COLORS[types.indexOf(i.type) % COLORS.length]);
-    a.append(el("span", i.type, "tag"), el("span", i.title[0], "icon"), el("b", i.title), el("small", i.desc));
-    a.onpointermove = e => {
-      const r = a.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-      a.style.setProperty("--x", x+"px"); a.style.setProperty("--y", y+"px");
-      if(!still) a.style.transform = `perspective(700px) rotateX(${(.5-y/r.height)*10}deg) rotateY(${(x/r.width-.5)*10}deg) translateY(-6px)`;
-    };
-    a.onpointerleave = () => a.style.transform = "";
+    a.append(el("span", i.title[0], "icon"), el("b", i.title), el("small", i.desc), el("span", i.type, "tag"));
     return a;
   });
   $("list").replaceChildren(...(cards.length ? cards : [el("p","找不到符合的項目","empty")]));
@@ -103,29 +94,69 @@ async function load(){
 }
 load();
 
-/* 星空與流星 */
+/* 彩色光泡 */
 const cv = $("sky"), g = cv.getContext("2d");
-let stars = [], m = null;
+let stars = [];
 function size(){
   cv.width = innerWidth; cv.height = innerHeight;
-  stars = Array.from({length:Math.min(150, innerWidth/8)}, () => ({x:Math.random()*cv.width, y:Math.random()*cv.height, r:Math.random()*1.6+.3, v:Math.random()*.25+.05}));
+  stars = Array.from({length:Math.min(150, innerWidth/16)}, () => ({x:Math.random()*cv.width, y:Math.random()*cv.height, r:Math.random()*9+3, v:Math.random()*.6+.2, h:Math.random()*360}));
 }
 function draw(t){
   g.clearRect(0,0,cv.width,cv.height);
   stars.forEach((s,i) => {
     s.y -= s.v; if(s.y < 0) s.y = cv.height;
-    g.fillStyle = `rgba(210,225,255,${.35+.5*Math.abs(Math.sin(t/900+i))})`;
+    g.fillStyle = `hsla(${s.h+t/60},100%,62%,.4)`;
     g.beginPath(); g.arc(s.x,s.y,s.r,0,7); g.fill();
   });
-  if(!m && Math.random() < .006) m = {x:Math.random()*cv.width, y:Math.random()*cv.height*.4, life:60};
-  if(m){
-    g.strokeStyle = `rgba(56,239,255,${m.life/60})`; g.lineWidth = 2;
-    g.beginPath(); g.moveTo(m.x,m.y); g.lineTo(m.x-90,m.y-40); g.stroke();
-    m.x += 9; m.y += 4; if(--m.life < 0) m = null;
-  }
   requestAnimationFrame(draw);
 }
 addEventListener("resize", size); size(); requestAnimationFrame(draw);
+</script>
+<style>
+@media(hover:hover) and (pointer:fine){body.fx,body.fx a,body.fx button{cursor:none}body.fx input{cursor:text}}
+.cur,.spark{position:fixed;left:0;top:0;pointer-events:none;z-index:99}
+.cur{opacity:0}
+.ring{width:46px;height:46px;margin:-23px;border-radius:50%;background:conic-gradient(#ff2e93,#ffb300,#35e06f,#00b7ff,#8a2cff,#ff2e93);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));animation:spin 1s linear infinite paused;transition:width .25s,height .25s,margin .25s}
+.cur.move .ring{animation-play-state:running}
+.cur.big .ring{width:76px;height:76px;margin:-38px;animation-duration:.5s}
+.dot{width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;border:3px solid #ff2e93;box-shadow:0 0 14px 4px #ff2e9399}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spark{font-size:18px;animation:pop .8s ease-out forwards}
+@keyframes pop{to{opacity:0;translate:var(--dx) var(--dy);rotate:200deg;scale:.2}}
+</style>
+<script>
+(function(){
+  if(!matchMedia("(hover:hover) and (pointer:fine)").matches || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  function make(cls, inner){ const o = document.createElement("div"); o.className = "cur " + cls; const i = document.createElement("div"); i.className = inner; o.append(i); document.body.append(o); return o; }
+  const ring = make("r","ring"), dot = make("d","dot");
+  document.body.classList.add("fx");
+  let x = 0, y = 0, rx = 0, ry = 0, last = 0, stop;
+  function spark(n){
+    for(let k = 0; k < n; k++){
+      const p = document.createElement("span");
+      p.className = "spark"; p.textContent = "✦";
+      p.style.left = x+"px"; p.style.top = y+"px";
+      p.style.color = `hsl(${Math.random()*360},100%,55%)`;
+      p.style.setProperty("--dx", (Math.random()-.5)*(n>1?160:60)+"px");
+      p.style.setProperty("--dy", (Math.random()-.3)*(n>1?160:60)+"px");
+      p.onanimationend = () => p.remove();
+      document.body.append(p);
+    }
+  }
+  addEventListener("pointermove", e => {
+    x = e.clientX; y = e.clientY;
+    ring.classList.add("move");
+    clearTimeout(stop);
+    stop = setTimeout(() => ring.classList.remove("move"), 150);
+    ring.style.opacity = dot.style.opacity = 1;
+    dot.style.transform = `translate(${x}px,${y}px)`;
+    ring.classList.toggle("big", !!e.target.closest("a,button"));
+    if(e.timeStamp - last > 40){ last = e.timeStamp; spark(1); }
+  });
+  addEventListener("pointerdown", () => spark(16));
+  document.documentElement.addEventListener("pointerleave", () => ring.style.opacity = dot.style.opacity = 0);
+  (function follow(){ rx += (x-rx)*.18; ry += (y-ry)*.18; ring.style.transform = `translate(${rx}px,${ry}px)`; requestAnimationFrame(follow); })();
+})();
 </script>
 </body>
 </html>
