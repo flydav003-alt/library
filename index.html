@@ -49,17 +49,13 @@ button[aria-pressed=true]{background:linear-gradient(90deg,#ff4d8d,#9333ea);bord
   <div id="list"></div>
 </main>
 <script>
-/* ▼▼▼ 只需要改這一區 ▼▼▼ */
-const HOME = "https://flydav003-alt.github.io/david/";   // 你的主頁網址
-const ITEMS = [
-  { title:"範例網頁", desc:"放在 files 資料夾的 HTML", type:"報告", url:"files/example.html" },
-  { title:"K線圖分析", desc:"K線蠟燭圖分析與進場策略", type:"連結", url:"https://flydav003-alt.github.io/k-line/" },
-];
-/* ▲▲▲ 修改區結束 ▲▲▲ */
+const HOME = "https://flydav003-alt.github.io/david/";
+const API = "https://api.github.com/repos/flydav003-alt/library/contents/files";
+let ITEMS = [];
 
 const $ = id => document.getElementById(id);
 const COLORS = ["#38efff","#ff4d8d","#f7d67a","#a3ff6e","#c084fc"];
-const types = [...new Set(ITEMS.map(i => i.type))];
+const types = ["報告", "連結"];
 const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
 let cur = "全部";
 $("home").href = HOME;
@@ -89,6 +85,23 @@ function render(){
 }
 $("q").oninput = render;
 render();
+
+/* 自動讀取 files 資料夾與 links.txt */
+async function load(){
+  const files = await fetch(API, {cache:"no-cache"}).then(r => r.ok ? r.json() : Promise.reject())
+    .then(list => list.filter(f => f.type === "file" && /\.html?$/i.test(f.name)).reverse()
+      .map(f => ({title:f.name.replace(/\.html?$/i,""), desc:"HTML 報告", type:"報告", url:"files/" + encodeURIComponent(f.name)})))
+    .catch(() => [{title:"報告清單暫時讀不到", desc:"請稍後重新整理", type:"報告", url:""}]);
+  const links = await fetch("links.txt", {cache:"no-store"}).then(r => r.ok ? r.text() : "").catch(() => "");
+  ITEMS = files.concat(links.split("\n").map(line => {
+    const m = line.match(/^(.*?)(https?:\/\/\S+)/);
+    if(!m) return null;
+    const host = m[2].split("/")[2];
+    return {title:m[1].trim() || host, desc:host, type:"連結", url:m[2]};
+  }).filter(Boolean));
+  render();
+}
+load();
 
 /* 星空與流星 */
 const cv = $("sky"), g = cv.getContext("2d");
