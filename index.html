@@ -65,7 +65,7 @@ let ITEMS = [];
 const $ = id => document.getElementById(id);
 const types = ["報告", "連結"];
 let cur = "全部";
-let view = "列表";
+let view = "方塊";
 try{ view = localStorage.getItem("libView") || view; }catch(e){}
 $("home").href = HOME;
 function el(tag, text, cls){ const e = document.createElement(tag); e.textContent = text || ""; if(cls) e.className = cls; return e; }
