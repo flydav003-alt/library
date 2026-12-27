@@ -11,29 +11,37 @@
 body{margin:0;min-height:100vh;color:var(--ink);font-family:"Noto Sans TC",sans-serif;background:linear-gradient(120deg,#ffe3f4,#dff6ff,#fff6c9,#e9e0ff,#d6fff0);background-size:400% 400%;animation:bg 16s ease infinite}
 @keyframes bg{50%{background-position:100% 50%}}
 canvas{position:fixed;inset:0;pointer-events:none}
-main{position:relative;max-width:1040px;margin:auto;padding:2rem 1.2rem 5rem}
+main{position:relative;max-width:760px;margin:auto;padding:1rem 1rem 4rem}
 .home{display:inline-block;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(90deg,#ff4fa3,#7b5cff);border-radius:99px;padding:.45rem 1.3rem;box-shadow:0 6px 18px #7b5cff55}
-header{text-align:center;padding:1rem 0}
-h1{font-size:clamp(3.6rem,13vw,7.5rem);font-weight:900;margin:0;letter-spacing:.1em;padding-left:.1em;background:linear-gradient(100deg,#ff2e93,#ff8a00,#7b2cff,#009dff,#ff2e93) 0/250%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 14px #ff4fa355);animation:flow 5s linear infinite}
+header{text-align:center}
+h1{font-size:clamp(2.4rem,7vw,3.6rem);font-weight:900;margin:0;letter-spacing:.1em;padding-left:.1em;background:linear-gradient(100deg,#ff2e93,#ff8a00,#7b2cff,#009dff,#ff2e93) 0/250%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 14px #ff4fa355);animation:flow 5s linear infinite}
 @keyframes flow{to{background-position:250%}}
 .sub{font-weight:700;margin:0}
 input{display:block;width:min(520px,100%);margin:1rem auto;padding:.9rem 1.5rem;font:inherit;color:var(--ink);border:3px solid transparent;border-radius:99px;outline:none;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#ff4fa3,#ffc400,#00c2ff,#7b5cff) border-box;box-shadow:0 10px 28px #7b5cff33}
-#tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin:1.4rem 0 2rem}
+#tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin:.8rem 0 1rem}
 button{font:inherit;font-weight:700;cursor:pointer;color:var(--ink);background:#ffffffcc;border:0;border-radius:99px;padding:.5rem 1.5rem;box-shadow:0 4px 12px #2a1a5e1f}
 button[aria-pressed=true]{color:#fff;background:linear-gradient(90deg,#d6246f,#7b2cff)}
 button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:1.5rem}
-.card{position:relative;overflow:hidden;min-height:200px;padding:1.6rem;display:flex;flex-direction:column;justify-content:flex-end;gap:.3rem;text-decoration:none;color:#1d1040;overflow-wrap:anywhere;border:3px solid #fff;border-radius:28px;background:linear-gradient(135deg,#ff9ac8,#ffd36e);box-shadow:0 14px 30px #ff4fa344;transition:transform .3s cubic-bezier(.3,1.8,.5,1),box-shadow .3s}
-.card:nth-child(5n+2){background:linear-gradient(135deg,#7ee8fa,#a6b8ff)}
-.card:nth-child(5n+3){background:linear-gradient(135deg,#b8ff8f,#4fe0d0)}
-.card:nth-child(5n+4){background:linear-gradient(135deg,#d9a8ff,#ff9ecf)}
-.card:nth-child(5n){background:linear-gradient(135deg,#ffe95c,#ffa25c)}
-.card::after{content:"";position:absolute;top:-50%;left:-70%;width:40%;height:200%;background:#ffffffaa;transform:rotate(25deg);filter:blur(10px);transition:left .7s}
-.card:hover{transform:translateY(-10px) rotate(-1.5deg) scale(1.03);box-shadow:0 24px 45px #7b2cff55}
-.card:hover::after{left:140%}
-.icon{position:absolute;top:-.6rem;right:.8rem;font-size:6rem;font-weight:900;color:#fff;opacity:.8}
-.card b{font-size:1.4rem}
-.tag{position:absolute;top:1.2rem;left:1.4rem;background:#ffffffd9;border-radius:99px;padding:.15rem .9rem;font-size:.85rem;font-weight:700}
+#list{display:flex;flex-direction:column;gap:.55rem}
+.card{display:flex;align-items:center;gap:.8rem;padding:.55rem .9rem;text-decoration:none;color:#1d1040;background:#ffffffd9;border-radius:16px;box-shadow:0 4px 12px #2a1a5e1a;transition:transform .2s}
+.card:hover{transform:translateX(8px);background:#fff}
+.icon{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:1.15rem;background:linear-gradient(135deg,#ff9ac8,#ffd36e)}
+.card:nth-child(5n+2) .icon{background:linear-gradient(135deg,#7ee8fa,#a6b8ff)}
+.card:nth-child(5n+3) .icon{background:linear-gradient(135deg,#b8ff8f,#4fe0d0)}
+.card:nth-child(5n+4) .icon{background:linear-gradient(135deg,#d9a8ff,#ff9ecf)}
+.card:nth-child(5n) .icon{background:linear-gradient(135deg,#ffe95c,#ffa25c)}
+.card b{flex:1;min-width:0;overflow-wrap:anywhere}
+.card small{opacity:.65}
+.tag{flex:none;font-size:.8rem;font-weight:700;background:#2a1a5e14;border-radius:99px;padding:.1rem .7rem}
+@media(max-width:560px){.card small{display:none}}
+#views{display:flex;justify-content:flex-end;gap:.4rem;margin-bottom:.7rem}
+#views button{padding:.25rem .9rem;font-size:.9rem}
+#list.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.grid .card{flex-direction:column;justify-content:center;text-align:center;gap:.4rem;aspect-ratio:1;padding:.6rem;min-width:0}
+.grid .card:hover{transform:translateY(-6px)}
+.grid .icon{width:52px;height:52px;font-size:1.6rem}
+.grid .card b{flex:none;max-width:100%;font-size:.9rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.grid .card small{display:none}
 .empty{grid-column:1/-1;text-align:center}
 @media(prefers-reduced-motion:reduce){body,h1{animation:none}canvas{display:none}.card{transition:none}}
 </style>
@@ -46,6 +54,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
   <p class="sub">報告、工具與常用連結</p></header>
   <input id="q" type="search" placeholder="搜尋標題或說明" aria-label="搜尋">
   <div id="tabs"></div>
+  <div id="views"></div>
   <div id="list"></div>
 </main>
 <script>
@@ -56,6 +65,8 @@ let ITEMS = [];
 const $ = id => document.getElementById(id);
 const types = ["報告", "連結"];
 let cur = "全部";
+let view = "列表";
+try{ view = localStorage.getItem("libView") || view; }catch(e){}
 $("home").href = HOME;
 function el(tag, text, cls){ const e = document.createElement(tag); e.textContent = text || ""; if(cls) e.className = cls; return e; }
 function render(){
@@ -66,9 +77,16 @@ function render(){
     b.onclick = () => { cur = t; render(); };
     return b;
   }));
+  $("views").replaceChildren(...["列表", "方塊"].map(v => {
+    const b = el("button", v === "列表" ? "☰ 列表" : "▦ 方塊");
+    b.setAttribute("aria-pressed", v === view);
+    b.onclick = () => { view = v; try{ localStorage.setItem("libView", v); }catch(e){} render(); };
+    return b;
+  }));
+  $("list").classList.toggle("grid", view === "方塊");
   const cards = ITEMS.filter(i => (cur === "全部" || i.type === cur) && (i.title + i.desc).toLowerCase().includes(q)).map(i => {
     const a = el("a","","card");
-    a.href = i.url; a.target = "_blank"; a.rel = "noopener";
+    a.href = i.url; a.title = i.title; a.target = "_blank"; a.rel = "noopener";
     a.append(el("span", i.title[0], "icon"), el("b", i.title), el("small", i.desc), el("span", i.type, "tag"));
     return a;
   });
@@ -90,6 +108,8 @@ async function load(){
     const host = m[2].split("/")[2];
     return {title:m[1].trim() || host, desc:host, type:"連結", url:m[2]};
   }).filter(Boolean));
+  /* 預覽用：不在 github.io 上開啟時顯示範例資料 */
+  if(!location.hostname.endsWith("github.io")) ITEMS = [["黑洞與地球","HTML 報告","報告"],["羽球對戰_新骨架 (1)","HTML 報告","報告"],["滑板車原版","claude.ai","連結"],["烽火滑板台灣","claude.ai","連結"],["哈薩克做的滑板","playjelayaq.github.io","連結"],["夜嶺疾駛","wandouplay.com","連結"]].map(([title,desc,type]) => ({title,desc,type,url:"#"}));
   render();
 }
 load();
