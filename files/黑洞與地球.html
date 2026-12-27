@@ -296,7 +296,7 @@ body.earth #earthView{display:block}
   <div class="eid"><h1>地球<b>與月球</b></h1><dl class="facts"><dt>月相</dt><dd id="ePhase">–</dd><dt>月面光照</dt><dd id="eIllum">–</dd><dt>視角</dt><dd id="eFocus">地球</dd><dt>時間</dt><dd id="eTime">模擬</dd><dt>事件</dt><dd id="eEvt">–</dd></dl></div>
   <details class="epanel" id="ePanel" open><summary><span>控制</span><button class="ico" id="eHide" type="button" aria-label="隱藏面板" title="只留畫面，隱藏其他（H）"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 8s2.3-4 6.2-4 6.2 4 6.2 4-2.3 4-6.2 4-6.2-4-6.2-4z"/><circle cx="8" cy="8" r="1.7"/></svg></button></summary><div class="in">
     <div class="esec">視角</div>
-    <div class="chips" role="group" aria-label="視角"><button class="btn" data-focus="earth">地球</button><button class="btn" data-focus="moon">月球特寫</button><button class="btn" data-focus="surf">月面看地球</button><button class="btn" data-focus="all">全景</button><button class="btn" data-focus="corona" title="日食時，從日冕視角看月球遮住太陽">日冕</button></div>
+    <div class="chips" role="group" aria-label="視角"><button class="btn" data-focus="earth">地球</button><button class="btn" data-focus="moon">月球特寫</button><button class="btn" data-focus="surf">月面看地球</button><button class="btn" data-focus="all">全景</button></div>
     <div class="chips"><button class="btn" id="eTour" title="自動帶你看一輪">導覽</button><button class="btn" id="eShot" title="存成高解析圖片">拍照</button><button class="btn" id="eToBH" title="從地球一路拉遠，飛向黑洞">飛向黑洞</button></div>
     <div class="esec">時間（台灣時間）</div>
     <label class="row"><span>日期</span><input id="eDay" type="range" min="0" max="365" step="1" value="0"><output id="eDayO">–</output></label>
@@ -309,7 +309,7 @@ body.earth #earthView{display:block}
       <label class="row" title="地球自轉的快慢"><span>自轉</span><input id="eSpin" type="range" min="0" max="4" step=".01" value="1"><output id="eSpinO"></output></label>
       <label class="row" title="月球繞地球的快慢（時間已大幅壓縮）"><span>月球公轉</span><input id="eMoon" type="range" min="0" max="4" step=".01" value="1"><output id="eMoonO"></output></label>
       <label class="row" title="太陽照射的方向，用來看晝夜與月相"><span>太陽方位</span><input id="eSun" type="range" min="0" max="360" step="1" value="40"><output id="eSunO"></output></label></div></details>
-    <div style="display:flex;flex-wrap:wrap;gap:8px 14px"><label class="switch"><input type="checkbox" id="eCloud" checked>雲層</label><label class="switch"><input type="checkbox" id="eNight" checked>夜間燈光</label><label class="switch"><input type="checkbox" id="eAtm" checked>大氣</label><label class="switch"><input type="checkbox" id="eAurSw">極光</label><label class="switch"><input type="checkbox" id="eLab">地標</label><label class="switch"><input type="checkbox" id="eOrbit">月球軌道</label><label class="switch"><input type="checkbox" id="eAuto" checked>自動環繞</label><label class="switch"><input type="checkbox" id="eGlint" title="海面對太陽的鏡面反射，真實存在但通常很淡">海面反光</label><label class="switch"><input type="checkbox" id="ePause">暫停</label></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 14px"><label class="switch"><input type="checkbox" id="eCloud" checked>雲層</label><label class="switch"><input type="checkbox" id="eNight" checked>夜間燈光</label><label class="switch"><input type="checkbox" id="eAtm" checked>大氣</label><label class="switch"><input type="checkbox" id="eAurSw" checked>極光</label><label class="switch"><input type="checkbox" id="eLab">地標</label><label class="switch"><input type="checkbox" id="eMet" checked>流星</label><label class="switch"><input type="checkbox" id="eOrbit">月球軌道</label><label class="switch"><input type="checkbox" id="eAuto" checked>自動環繞</label><label class="switch"><input type="checkbox" id="eGlint" title="海面對太陽的鏡面反射，真實存在但通常很淡">海面反光</label><label class="switch"><input type="checkbox" id="ePause">暫停</label></div>
     <p class="note">雲層與夜間燈光是固定的衛星影像，不是即時天氣。日食的暗影被放大，月球距離也已壓縮，方便觀看。</p>
   </div></details>
   <p class="ecred">影像：NASA 衛星資料<br>經 Solar System Scope 處理（CC BY 4.0）</p>
@@ -693,11 +693,13 @@ bool sphHit(int i,vec3 x,vec3 dd,out float t,out vec3 c){
   float cs=cos(E.w), sn=sin(E.w); vec3 p3=vec3(q.x*cs-q.y*sn,q.x*sn+q.y*cs,q.z);
   vec3 ld=normalize(uLight-h); float mu=max(dot(nw,-normalize(dd)),0.), dif=max(dot(nw,ld),0.), hot=E.z; vec3 col;
   float dist=length(h-uCam), lod=clamp(log2(max(uPx*dist/(6.2832*R/1024.),1e-3))+.35,0.,8.), kd=E.y;
-  if(kd<.5){ col=vec3(1.,.84,.6)*(2.6+4.*dot(pt(0,p3,lod),vec3(.34)))*(.3+.7*mu); }
+  float tear=clamp((E.x-1.)/3.5,0.,1.), th=tear*tear*.95, ed=0.; if(tear>.02){ float nz=vn(p3*5.5+vec3(3.1,1.7,E.w*.3)); if(nz<th) return false; ed=1.-smoothstep(th,th+.1,nz); }
+  if(kd<.5){ col=vec3(1.,.84,.6)*(2.2+3.2*dot(pt(0,p3,lod),vec3(.34)))*(.3+.7*mu); }
   else if(kd<1.5){ vec3 day=pt(1,p3,lod); float cl=smoothstep(.15,.8,pt(10,p3,lod).r); vec3 alb=mix(day,vec3(.93),cl*.9); float nl=dot(nw,ld);
     col=alb*(max(nl,0.)*1.5+.01)+alb*vec3(1.,.45,.2)*exp(-pow(nl/.12,2.))*.3*(.3+dif)+vec3(.25,.5,1.)*pow(1.-mu,3.)*(.15+dif)*.9; }
   else if(kd<3.5){ vec3 c0=pt(kd<2.5?2:3,p3,lod); float ls=max(dot(nw,ld),0.); col=c0*ls/(ls+mu+.03)*1.9; }
   else { vec3 c0=pt(int(kd+.5),p3,lod); float ws=kd<4.5?.6:kd<5.5?.15:.5; col=c0*(dif*1.45+.02)+c0*pow(1.-mu,3.)*(.1+dif)*ws; }
+  col=mix(col,col*vec3(1.,.6,.3)*.8,tear); col+=vec3(1.,.5,.12)*ed*3.2*tear;
   col+=bb(2600.+4400.*clamp(hot,0.,1.))*(hot*hot*3.)*(.5+fb(p3*11.));
   c=col*clamp(1.-1.7/length(h),0.,1.); return true; }
 // the same, plus Saturn's ring: a tilted annulus in the stretched frame, so the tide stretches it too
@@ -1365,7 +1367,7 @@ function fallStep(dt, a){ const F = fall; let g = geoRhs(F.x, F.p, F.pt, a, -1);
     F.k = Math.min(1, F.k + dt / 1.8); g = geoRhs(F.x, F.p, F.pt, a, -1); F.tau += tau;
     if (F.ms.length && g.r < F.ms[0][0] && F.hold < 1.2) { const m = F.ms.shift(); say(m[1], m[2], 4.4); F.hold = 3.4; }
     if (g.r < F.rEnd || !(g.r > 0)) F.end = 1e-6; }
-  if (F.end) { F.end += dt / (F.abort ? .4 : 1.3); flash = Math.min(1, F.end); $('flash').style.background = F.abort ? '#000' : '#fff'; if (F.end >= 1) { endFall(); return null; } }
+  if (F.end) { F.end += dt / (F.abort ? .4 : 1.3); flash = Math.min(1, F.end); $('flash').style.background = (F.abort || window.__bhFallCb) ? '#000' : '#fff'; if (F.end >= 1) { endFall(); return null; } }
   let u = [g.ut, g.dx[0], g.dx[1], g.dx[2]];
   if (F.k < 1) { const m = metric(F.x, a, -1), e = F.k * F.k * (3 - 2 * F.k); u = u.map((q, i) => e * q + (i ? 0 : (1 - e) / Math.sqrt(-m[0][0]))); const n = Math.sqrt(-dot4(m, u, u)); u = u.map(q => q / n); }
   return u; }
@@ -1485,7 +1487,7 @@ function bodyStep(dt){ bdArr.fill(0); beArr.fill(0); flare *= Math.exp(-dt / 7);
   bodies.forEach((b, i) => { if (!b.alive) return; if (b.delay > 0) { if (!paused) b.delay -= dt; return; } const d = b.d;
     if (h0 > 0) { const n = Math.ceil(h0 / .08), h = h0 / n; for (let q = 0; q < n; q++) { const r = Math.hypot(...b.x), a = -1 / (Math.pow(Math.max(r - 2, .12), 2) * r); for (let j = 0; j < 3; j++) b.v[j] += a * b.x[j] * h; for (let j = 0; j < 3; j++) b.x[j] += b.v[j] * h; } b.spin += dt * .5 * P.rate; }
     const r = Math.hypot(...b.x), s = Math.max(0, Math.min(1, (d.rt - r) / (d.rt - 2.5)));
-    b.L = 1 + 14 * Math.pow(s, 1.4); b.heat = 1.25 * Math.pow(Math.max(0, Math.min(1, (.8 * d.rt - r) / (.8 * d.rt - 2.5))), 1.1);
+    b.L = 1 + 4.5 * Math.pow(s, 1.25); b.heat = 1.25 * Math.pow(Math.max(0, Math.min(1, (.8 * d.rt - r) / (.8 * d.rt - 2.5))), 1.1);
     const tx = BTEXT[Object.keys(BODY).find(k => BODY[k] === d)] || [d.name + '被拉長', d.name + '也撐不住潮汐力，被拉成長條。', '被拉長的物質摩擦生熱，發出白熱的光。'];
     if (s > .05 && !b.torn) { b.torn = true; if (b.main) say(tx[0], tx[1], 5.5); }
     if (b.heat > .45 && !b.hot) { b.hot = true; if (b.main) say('拉長、加熱', tx[2], 4.5); }
@@ -1493,7 +1495,7 @@ function bodyStep(dt){ bdArr.fill(0); beArr.fill(0); flare *= Math.exp(-dt / 7);
       if (!left) say('黑洞的變化', '殘骸沿螺旋墜入視界，吸積盤瞬間被點亮；光來不及逃出，黑洞變重了，外觀卻幾乎沒變。天文學家把這種閃光稱為「潮汐瓦解事件」。', 10, '真實的太陽質量對超大質量黑洞只是一滴水，這裡把閃光放大了方便觀看。');
       else if (b.main) say(d.name + '被吞噬', '殘骸墜入視界，吸積盤閃了一下。', 4); return; }
     bdArr.set([b.x[0], b.x[1], b.x[2], d.R], i * 4); beArr.set([b.L, d.kind, b.heat, b.spin], i * 4); bodiesOn = true; }); }
-window.__bh = { launch, fall(){ touch(); if (!fall) startFall(); } };
+window.__bh = { launch, fall(){ touch(); setRail(false); if (!fall) startFall(); } };
 document.querySelectorAll('.bchip').forEach(b => b.addEventListener('click', () => { launch(b.dataset.body); document.querySelectorAll('.bchip').forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false')); }));
 
 const setStats = v => { $('perf').hidden = !v; $('stat').checked = v; };
@@ -1589,15 +1591,16 @@ syncSliders();
 const $ = id => document.getElementById(id), rad = Math.PI / 180, sleep = ms => new Promise(r => setTimeout(r, ms)), pad = n => String(n).padStart(2, '0');
 const E = { state:0, on:false, loaded:0, spd:1, mspd:1, az:40, el:.06, paused:false, tl:false, date:0, rate:0, focus:'earth', last:0, t:0, ma:2.2, idle:0, pr:1, fov:30, ecl:0, tour:null, cin:0, cinT:0, hold:0, capT:0, shot:false, api:null };
 const SRC = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
-const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(src); document.head.appendChild(s); });
+const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = () => no(src); document.head.appendChild(s); });
 const fade = v => { $('xfade').style.opacity = v ? 1 : 0; };
 function setTab(t){ const e = t === 'earth'; document.body.classList.toggle('earth', e); $('tabBH').setAttribute('aria-selected', String(!e)); $('tabEarth').setAttribute('aria-selected', String(e)); E.on = e; try { history.replaceState(null, '', '#' + t); } catch (_) {} if (e && E.state === 0) init(); }
 $('tabBH').onclick = () => setTab('bh'); $('tabEarth').onclick = () => setTab('earth');
 if (innerWidth <= 640) $('ePanel').removeAttribute('open');
 if (location.hash === '#earth') setTab('earth');
+setTimeout(() => { if (E.state === 0) init(); }, 3500);
 async function init(){ E.state = 1; const msg = $('eMsg'); msg.classList.remove('gone'); msg.textContent = '載入真實衛星影像…';
   try { await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
-    for (const f of ['shaders/CopyShader.js', 'postprocessing/EffectComposer.js', 'postprocessing/MaskPass.js', 'postprocessing/ShaderPass.js', 'postprocessing/RenderPass.js']) await load(SRC + f);
+    await Promise.all(['shaders/CopyShader.js', 'postprocessing/EffectComposer.js', 'postprocessing/MaskPass.js', 'postprocessing/ShaderPass.js', 'postprocessing/RenderPass.js', 'shaders/LuminosityHighPassShader.js', 'postprocessing/UnrealBloomPass.js'].map(f => load(SRC + f)));
     build(); E.state = 2; }
   catch (err) { msg.textContent = '無法載入 3D 函式庫，請檢查網路後再切換一次。'; E.state = 0; } }
 async function ensureEarth(){ if (E.state === 0) init(); for (let i = 0; i < 300 && E.state !== 2; i++) await sleep(100); return E.state === 2; }
@@ -1610,7 +1613,7 @@ const LIN = `vec3 lin(vec3 c){ return pow(c,vec3(2.2)); }`;
 const NOI = `vec3 H33(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx); }
 float vn(vec3 p){ vec3 i=floor(p), f=p-i; f=f*f*(3.-2.*f); float s=0.; for(int k=0;k<8;k++){ vec3 o=vec3(float(k&1),float((k>>1)&1),float(k>>2)); vec3 w=mix(1.-f,f,o); s+=w.x*w.y*w.z*H33(i+o).x; } return s; }
 float fb(vec3 p){ return .5*vn(p)+.3*vn(p*2.03+5.)+.2*vn(p*4.1+11.); }`;
-const FE = `uniform sampler2D tDay,tNight,tHL,tCloud; uniform vec3 uSun,uMoon; uniform float uCloudOn,uNightOn,uBump,uSI,uGlint; varying vec2 vUv; varying vec3 vN,vP; ${LIN}
+const FE = `uniform sampler2D tDay,tNight,tHL,tCloud; uniform vec3 uSun,uMoon; uniform vec4 uBlast; uniform float uDk,uRim,uCloudOn,uNightOn,uBump,uSI,uGlint; varying vec2 vUv; varying vec3 vN,vP; ${LIN} ${NOI}
 float eclS(vec3 p,vec3 L){ float t=dot(uMoon-p,L); if(t<0.) return 1.; return smoothstep(.07,.2,length(p+L*t-uMoon)); }
 void main(){ vec3 Ng=normalize(vN), V=normalize(cameraPosition-vP), L=normalize(uSun);
   vec4 hl=texture2D(tHL,vUv); float h=hl.r, ocean=1.-smoothstep(.35,.65,hl.g);
@@ -1623,20 +1626,30 @@ void main(){ vec3 Ng=normalize(vN), V=normalize(cameraPosition-vP), L=normalize(
   col+=vec3(1.,.95,.88)*(pow(nh,70.)*.3+pow(nh,10.)*.03)*ocean*diff*(1.-cl)*uGlint*sh;
   col+=day*vec3(1.,.5,.25)*exp(-pow(ndg/.09,2.))*.2;
   vec3 nl=lin(texture2D(tNight,vUv).rgb); col+=nl*(1.-smoothstep(-.14,.06,ndg))*uNightOn*(1.-cl*.85)*2.4*vec3(1.,.86,.62);
-  float rim=pow(1.-max(dot(Ng,V),0.),3.); col+=vec3(.2,.45,1.)*rim*(.06+.7*smoothstep(-.12,.5,ndg))*.3;
+  float rim=pow(1.-max(dot(Ng,V),0.),3.); col+=vec3(.2,.45,1.)*rim*(.06*uDk+.7*smoothstep(-.12,.5,ndg))*.3*uRim;
+  if(uBlast.w>=0.){ vec3 B=uBlast.xyz; float ag=uBlast.w, bd=acos(clamp(dot(Ng,B),-1.,1.)), R=min(ag*.75,3.6);
+    float ins=smoothstep(R+.15,R-.25,bd+(fb(Ng*4.)-.5)*.8)*smoothstep(0.,.15,ag);
+    vec3 q=Ng+(vec3(fb(Ng*3.+ag*.07),fb(Ng*3.+19.-ag*.06),fb(Ng*3.+41.+ag*.05))-.5)*.8; float w=fb(Ng*2.6+5.)+.2*exp(-bd*bd*2.);
+    float r1=1.-abs(2.*fb(q*3.2)-1.), r2=1.-abs(2.*fb(q*8.+7.)-1.), r3=1.-abs(2.*vn(q*23.)-1.);
+    float k=max(pow(r1,mix(60.,18.,smoothstep(.4,.75,w))), pow(r2,24.)*smoothstep(.38,.68,w)*.85); k=max(k,pow(r3,22.)*.3*smoothstep(.55,.8,w)); float fl=vn(q*11.-vec3(ag*.9,ag*.6,ag*.4)); k*=.6+.8*fl;
+    vec3 crust=col*.09+vec3(.035,.01,.006)*(.3+2.*fb(Ng*31.))+vec3(.3,.022,.002)*pow(r1,7.)*w*.4;
+    vec3 lava=mix(vec3(.3,.008,.001),vec3(1.35,.16,.004),smoothstep(.2,.75,k))+vec3(.7,.55,.1)*smoothstep(.8,1.15,k);
+    col=mix(col,mix(crust,lava,smoothstep(.05,.45,k)),ins);
+    vec3 t1=normalize(cross(B,vec3(0.,1.,0.))), t2=cross(B,t1); float ph=atan(dot(Ng,t2),dot(Ng,t1)), ray=fb(vec3(cos(ph)*8.,sin(ph)*8.,bd*5.-ag*.3)), on=smoothstep(0.,.4,ag);
+    col+=(vec3(1.6,.28,.01)*pow(ray,5.)*8.*exp(-bd*bd*7.)+vec3(1.2,.2,.01)*exp(-pow((bd-.3-(ray-.5)*.2)/.045,2.))*ray+vec3(2.4,1.,.2)*exp(-bd*bd*70.))*on; }
   gl_FragColor=vec4(col,1.); }`;
-const FC = `uniform sampler2D tCloud; uniform vec3 uSun,uMoon; uniform float uOn,uSI; varying vec2 vUv; varying vec3 vN,vP;
+const FC = `uniform sampler2D tCloud; uniform vec3 uSun,uMoon; uniform float uOn,uSI,uDk; varying vec2 vUv; varying vec3 vN,vP;
 float eclS(vec3 p,vec3 L){ float t=dot(uMoon-p,L); if(t<0.) return 1.; return smoothstep(.07,.2,length(p+L*t-uMoon)); }
 void main(){ vec3 N=normalize(vN), L=normalize(uSun); float c=texture2D(tCloud,vUv).r, a=smoothstep(.12,.8,c)*.95*uOn; if(a<.004) discard;
   float nl=dot(N,L); float lit=uSI*(smoothstep(-.05,.5,nl)*.8+max(nl,0.)*.2)*eclS(vP,L);
-  vec3 col=vec3(.97,.98,1.)*lit*(.55+.45*c)+vec3(1.,.5,.25)*exp(-pow(nl/.1,2.))*.25*c+vec3(.008,.01,.016)*c; gl_FragColor=vec4(col,a); }`;
-const FA = `uniform vec3 uSun; uniform float uOn; varying vec3 vP;
+  vec3 col=vec3(.97,.98,1.)*lit*(.55+.45*c)+vec3(1.,.5,.25)*exp(-pow(nl/.1,2.))*.25*c+vec3(.008,.01,.016)*c*uDk; gl_FragColor=vec4(col,a); }`;
+const FA = `uniform vec3 uSun; uniform float uOn,uHot; varying vec3 vP;
 vec2 rs(vec3 ro,vec3 rd,float r){ float b=dot(ro,rd), c=dot(ro,ro)-r*r, d=b*b-c; if(d<0.) return vec2(-1.); d=sqrt(d); return vec2(-b-d,-b+d); }
 void main(){ vec3 ro=cameraPosition, rd=normalize(vP-ro), L=normalize(uSun); vec2 a=rs(ro,rd,1.075), e=rs(ro,rd,1.);
   float st=max(a.x,0.), en=e.x>0.?e.x:a.y; float len=max(en-st,0.); vec3 mid=ro+rd*(st+en)*.5; float alt=max(length(mid)-1.,0.), dens=exp(-alt/.026);
   float sc=dot(normalize(mid),L), day=smoothstep(-.18,.45,sc), tw=exp(-pow(sc/.14,2.));
-  vec3 col=mix(vec3(.16,.40,1.),vec3(1.,.4,.15),tw*.7)*(1.+1.*pow(max(dot(rd,L),0.),16.)); gl_FragColor=vec4(col*pow(len,1.6)*dens*13.*day*uOn,1.); }`;
-const FR = `uniform vec3 uSun,uAx,uE1; uniform float uT,uOn; uniform mat4 uInvP,uCamW; varying vec2 vQ;
+  vec3 col=mix(vec3(.16,.40,1.),vec3(1.,.4,.15),tw*.7)*(1.+1.*pow(max(dot(rd,L),0.),16.)); col=mix(col,vec3(1.,.36,.1)*1.5,uHot*.75); gl_FragColor=vec4(col*pow(len,1.6)*dens*13.*(day+uHot*.6)*uOn*(1.+uHot),1.); }`;
+const FR = `uniform vec3 uSun,uAx,uE1; uniform float uT,uOn,uMix; uniform vec3 uCol; uniform mat4 uInvP,uCamW; varying vec2 vQ;
 float h1(float x){ return fract(sin(x*127.1)*43758.5453); }
 float n1(float x){ float i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(h1(i),h1(i+1.),f); }
 vec2 rs(vec3 ro,vec3 rd,float r){ float b=dot(ro,rd), c=dot(ro,ro)-r*r, d=b*b-c; if(d<0.) return vec2(-1.); d=sqrt(d); return vec2(-b-d,-b+d); }
@@ -1651,21 +1664,24 @@ void main(){ vec4 v=uInvP*vec4(vQ,1.,1.); vec3 ro=cameraPosition, rd=normalize((
     for(int k=0;k<3;k++){ float cu=ang-(.36+float(k)*.045-.045+f1*(1.+.4*float(k))); dens+=exp(-cu*cu/(2.*.02*.02))*(1.-.25*float(k)); }
     float rays=.45+.55*n1(la*70.+sin(la*3.)*2.+t*.8)*(.6+.4*n1(la*23.-t*.5));
     float pat=smoothstep(.15,.8,n1(la*2.5+t*.12)+.35*sin(la+t*.3)), prof=smoothstep(0.,.1,alt)*exp(-alt*2.4);
-    vec3 col=mix(vec3(.1,1.,.38),vec3(.95,.15,.28),smoothstep(.45,1.,alt))+vec3(.6,.15,.7)*exp(-pow(alt/.06,2.))*.6;
+    float m=smoothstep(0.,1.,uMix*1.6-n1(la*1.7+3.)*.6); vec3 gc=mix(vec3(.1,1.,.38),vec3(.1,.8,.55),smoothstep(.45,1.,alt)); vec3 col=mix(gc,uCol*(1.25+.3*alt),m);
     acc+=col*dens*rays*pat*prof*night; }
-  gl_FragColor=vec4(acc*dl*uOn*30.,1.); }`;
-const FM = `uniform sampler2D tMoon; uniform vec3 uSun; uniform float uHeat; varying vec2 vUv; varying vec3 vN,vP; ${LIN}
+  gl_FragColor=vec4(acc*dl*uOn*16.,1.); }`;
+const FM = `uniform sampler2D tMoon; uniform vec3 uSun; uniform float uHeat; varying vec2 vUv; varying vec3 vN,vP; ${LIN} ${NOI}
 void main(){ vec3 N=normalize(vN), V=normalize(cameraPosition-vP), L=normalize(uSun); vec3 c=lin(texture2D(tMoon,vUv).rgb); c=c*c*.6+c*.7;
   float m0=max(dot(N,L),0.), m1=max(dot(N,V),0.); float ls=m0/(m0+m1+.05); vec3 col=c*mix(m0,ls,.5)*2.6;
   vec3 mp=normalize(vP); float ek=.5+.5*dot(L,mp); col+=c*vec3(.38,.52,.95)*.045*ek*(1.-smoothstep(0.,.25,m0))*max(dot(N,-mp),0.);
   float tc=-dot(vP,L); if(tc>0.){ float d=length(vP+L*tc); float f=smoothstep(.62,1.25,d); col=mix(c*vec3(.9,.22,.08)*.22,col,f); }
-  col=mix(col,(c*vec3(2.4,.55,.15)+vec3(.55,.1,.02))*1.3,uHeat*.85); gl_FragColor=vec4(col,1.); }`;
-const FS = `uniform sampler2D tSky; uniform vec3 uSun; uniform float uEcl,uSunR; varying vec2 vUv; varying vec3 vP; ${LIN} ${NOI}
+  col=mix(col,col*vec3(1.2,.62,.55),smoothstep(0.,.4,uHeat));
+  float n=fb(N*4.), lv=smoothstep(.35,.85,uHeat); col=mix(col,c*vec3(3.4,.5,.07)*(.6+fb(N*9.))+vec3(.16,.012,0.),lv);
+  float k=pow(1.-abs(2.*vn(N*3.5+n*2.5)-1.),26.)*smoothstep(.35,.65,fb(N*2.+7.)); col+=vec3(4.,1.7,.2)*k*smoothstep(.45,.9,uHeat)+vec3(1.3,.16,.01)*pow(1.-m1,2.)*lv;
+  gl_FragColor=vec4(col,1.); }`;
+const FS = `uniform sampler2D tSky; uniform vec3 uSun; uniform float uEcl,uSunR,uTw,uDim,uStar; varying vec2 vUv; varying vec3 vP; ${LIN} ${NOI}
 vec3 stars(vec3 d,float mw){ vec3 acc=vec3(0.); float fw=length(fwidth(d));
   for(int i=0;i<4;i++){ float sc=i==0?55.:i==1?130.:i==2?300.:620.;
     float dens=i==0?.004:i==1?.010:i==2?.006+.02*mw:.045*mw*mw; vec3 p=d*sc, id=floor(p), f=p-id, h=H33(id+float(i)*17.3), h2=H33(id+41.7+float(i));
     if(h.x>dens) continue;
-    float dd=length(f-(.28+.44*h2)), r=max(fw*sc*.7,.03), mag=pow(h.y,2.4), amp=(i==0?4.:i==1?1.6:i==2?.8:.5)*(.15+mag*1.4);
+    float dd=length(f-(.28+.44*h2)), r=max(fw*sc*.7,.03), mag=pow(h.y,2.4), amp=(i==0?4.:i==1?1.6:i==2?.8:.5)*(.15+mag*1.4)*(i<2?.78+.22*sin(uTw*(1.2+3.*h2.y)+h2.z*40.):1.);
     vec3 col=vec3(1.,.97,.92); col=mix(col,vec3(.66,.78,1.),smoothstep(.3,0.,h2.x)*.9); col=mix(col,vec3(1.,.72,.45),smoothstep(.78,1.,h2.x)*.9);
     acc+=col*amp*exp(-dd*dd/(r*r)); }
   return acc; }
@@ -1677,15 +1693,25 @@ void main(){ vec3 d=normalize(vP-cameraPosition); vec4 t=texture2D(tSky,vUv); fl
   vec3 t1=normalize(cross(sd,vec3(0.,1.,0.))), t2=cross(sd,t1); float ph=atan(dot(d,t2),dot(d,t1)), x=max(a/uSunR,1.);
   float ec=uEcl*(1.1*exp(-(x-1.)*.85)*(.4+1.2*fb(vec3(cos(ph),sin(ph),0.)*3.5+3.))+.35*exp(-(x-1.)*2.5))*(1.-smoothstep(5.,9.,x));
   sky+=vec3(1.,.82,.58)*cor+vec3(1.,.95,.88)*ec;
-  gl_FragColor=vec4(sky,1.); }`;
+  gl_FragColor=vec4(sky*uDim+uStar*vec3(1.,.96,.9)*(exp(-a*a*9000.)*14.+exp(-a*80.)*1.1+exp(-a*16.)*.07),1.); }`;
 const FU = `uniform sampler2D tSun; varying vec2 vUv; varying vec3 vN,vP; ${LIN}
 void main(){ float mu=max(dot(normalize(vN),normalize(cameraPosition-vP)),0.); float g=dot(lin(texture2D(tSun,vUv).rgb),vec3(.34));
   gl_FragColor=vec4(vec3(1.,.84,.58)*(2.4+3.*g)*mix(.28,1.,pow(mu,.5)),1.); }`;
-const FF = `uniform sampler2D tDiffuse; uniform float uExpo,uT; uniform vec2 uRes; varying vec2 vUv;
+const FF = `uniform sampler2D tDiffuse; uniform float uExpo,uT,uFlash; uniform vec2 uRes; varying vec2 vUv;
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
 void main(){ vec3 c=texture2D(tDiffuse,vUv).rgb*uExpo; float g=dot(c,vec3(.3,.59,.11)); c=max(mix(vec3(g),c,1.12),0.); c=aces(c); vec2 q=vUv-.5; c*=1.-dot(q,q)*.5; c=pow(c,vec3(1./2.2));
-  float n=fract(sin(dot(vUv*uRes+uT,vec2(12.9898,78.233)))*43758.5453); gl_FragColor=vec4(c+(n-.5)/255.,1.); }`;
+  float n=fract(sin(dot(vUv*uRes+uT,vec2(12.9898,78.233)))*43758.5453); gl_FragColor=vec4(mix(c,vec3(1.,.98,.94),uFlash)+(n-.5)/255.,1.); }`;
 
+const FB = `uniform float uAge,uOp; varying vec2 vUv; varying vec3 vN,vP; ${NOI}
+void main(){ vec3 N=normalize(vN), V=normalize(cameraPosition-vP); float f=pow(max(dot(N,V),0.),1.2);
+  float tb=fb(N*2.4+vec3(0.,0.,uAge*1.3)); float heat=clamp(1.-uAge*.26+tb*.6,0.,1.4);
+  vec3 col=mix(vec3(.5,.05,.02),vec3(1.,.5,.12),smoothstep(0.,.7,heat)); col=mix(col,vec3(1.,.93,.75),smoothstep(.75,1.3,heat));
+  gl_FragColor=vec4(col*f*(.45+.7*tb)*uOp*2.6,1.); }`;
+const VP = `attribute vec3 vel; attribute float rnd; uniform float uAge,uK; varying float vA; varying float vR;
+void main(){ vec3 p=vel*uAge*(1.-.35*uAge/(uAge+1.5)); p.z-=.07*uAge*uAge; vA=clamp(1.-uAge/3.4,0.,1.)*step(.001,uAge); vR=rnd; vec4 mv=modelViewMatrix*vec4(p,1.);
+  gl_PointSize=max(1.,(.012+.03*rnd)*vA*uK/max(-mv.z,.1)); gl_Position=projectionMatrix*mv; }`;
+const FP = `varying float vA; varying float vR; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=smoothstep(1.,0.,d); vec3 c=mix(vec3(1.,.82,.5),vec3(1.,.3,.06),vR); gl_FragColor=vec4(c*a*vA*(1.2+vA),1.); }`;
+const FMT = `varying vec2 vUv; uniform float uA; void main(){ float u=vUv.x, v=abs(vUv.y-.5)*2.; float I=pow(u,2.5)*exp(-v*v*7.)*uA; vec3 c=mix(vec3(.6,.8,1.),vec3(1.),u*u); gl_FragColor=vec4(c*I*2.2,1.); }`;
 const CITIES = [['台北', 25.03, 121.56], ['東京', 35.68, 139.69], ['雪梨', -33.87, 151.21], ['開羅', 30.04, 31.24], ['倫敦', 51.51, -.13], ['紐約', 40.71, -74], ['里約', -22.9, -43.2], ['洛杉磯', 34.05, -118.24]];
 
 function build(){ const T = THREE, cv = $('eCanvas'), renderer = new T.WebGLRenderer({ canvas:cv, antialias:false, powerPreference:'high-performance' });
@@ -1693,41 +1719,55 @@ function build(){ const T = THREE, cv = $('eCanvas'), renderer = new T.WebGLRend
   const tex = u => { const t = tl.load(u, () => { if (++E.loaded >= 7) $('eMsg').classList.add('gone'); }); t.anisotropy = maxA; return t; };
   const sun = new T.Vector3(), su = { value:sun }, on = v => ({ value:v }), SI = on(1.4), mw = new T.Vector3(), mwU = { value:mw };
   const mat = (fs, u, o) => new T.ShaderMaterial(Object.assign({ uniforms:u, vertexShader:VS, fragmentShader:fs }, o || {}));
-  const uS = { tSky:on(tex(D.sky)), uSun:su, uEcl:on(0), uSunR:on(.0167) };
+  const uS = { tSky:on(tex(D.sky)), uSun:su, uEcl:on(0), uSunR:on(.0167), uTw:on(0), uDim:on(1), uStar:on(0) };
   const sky = new T.Mesh(new T.SphereGeometry(400, 64, 32), mat(FS, uS, { side:T.BackSide, depthWrite:false })); sky.renderOrder = -2; sky.rotation.set(.2, 2.24, 0); scene.add(sky);
   const sunM = new T.Mesh(new T.SphereGeometry(5, 64, 32), mat(FU, { tSun:on(tex(TEX.plan.sun)) })); scene.add(sunM);
   const tilt = new T.Group(); tilt.rotation.z = -23.44 * rad; scene.add(tilt); tilt.updateMatrixWorld(true); const tiltInv = tilt.quaternion.clone().invert();
-  const uE = { tDay:on(tex(D.day)), tNight:on(tex(D.night)), tHL:on(tex(D.hl)), tCloud:on(tex(D.cloud)), uSun:su, uMoon:mwU, uCloudOn:on(1), uNightOn:on(1), uBump:on(.004), uSI:SI, uGlint:on(0) };
+  const uE = { tDay:on(tex(D.day)), tNight:on(tex(D.night)), tHL:on(tex(D.hl)), tCloud:on(tex(D.cloud)), uSun:su, uMoon:mwU, uCloudOn:on(1), uNightOn:on(1), uBump:on(.004), uDk:on(1), uRim:on(1), uSI:SI, uGlint:on(0), uBlast:on(new T.Vector4(0, 0, 0, -1)) };
   const earth = new T.Mesh(new T.SphereGeometry(1, 256, 128), mat(FE, uE)); tilt.add(earth);
   const ll = (la, lo) => new T.Vector3(Math.cos(la * rad) * Math.cos(lo * rad), Math.sin(la * rad), -Math.cos(la * rad) * Math.sin(lo * rad));
   const taiwan = new T.Mesh(new T.SphereGeometry(.007, 16, 8), new T.MeshBasicMaterial({ color:new T.Color(2.5, 2.2, 1.2) })); taiwan.position.copy(ll(25.03, 121.56)).multiplyScalar(1.004); taiwan.visible = false; earth.add(taiwan);
-  const uC = { tCloud:uE.tCloud, uSun:su, uMoon:mwU, uOn:on(1), uSI:SI }, cloud = new T.Mesh(new T.SphereGeometry(1.012, 192, 96), mat(FC, uC, { transparent:true, depthWrite:false })); tilt.add(cloud);
+  const uC = { uDk:uE.uDk, tCloud:uE.tCloud, uSun:su, uMoon:mwU, uOn:on(1), uSI:SI }, cloud = new T.Mesh(new T.SphereGeometry(1.012, 192, 96), mat(FC, uC, { transparent:true, depthWrite:false })); tilt.add(cloud);
   const ax = ll(80.65, -72.68).normalize(), e1 = new T.Vector3().crossVectors(ax, new T.Vector3(0, 1, 0)).normalize(), awV = new T.Vector3(), e1V = new T.Vector3(), qE = new T.Quaternion();
-  const uR = { uSun:su, uAx:on(awV), uE1:on(e1V), uT:on(0), uOn:on(0), uInvP:on(cam.projectionMatrixInverse), uCamW:on(cam.matrixWorld) };
+  const uR = { uSun:su, uAx:on(awV), uE1:on(e1V), uT:on(0), uOn:on(1), uCol:on(new T.Color(1,.08,.1)), uMix:on(0), uInvP:on(cam.projectionMatrixInverse), uCamW:on(cam.matrixWorld) };
   const aur = new T.Mesh(new T.PlaneGeometry(2, 2), mat(FR, uR, { vertexShader:VQ, transparent:true, blending:T.AdditiveBlending, depthWrite:false, depthTest:false })); aur.renderOrder = 6; aur.frustumCulled = false; aur.visible = false; scene.add(aur);
-  const uA = { uSun:su, uOn:on(1) }, atm = new T.Mesh(new T.SphereGeometry(1.075, 128, 64), mat(FA, uA, { transparent:true, blending:T.AdditiveBlending, depthWrite:false })); atm.renderOrder = 2; scene.add(atm);
+  const uA = { uSun:su, uOn:on(1), uHot:on(0) }, atm = new T.Mesh(new T.SphereGeometry(1.075, 128, 64), mat(FA, uA, { transparent:true, blending:T.AdditiveBlending, depthWrite:false })); atm.renderOrder = 2; scene.add(atm);
   let DIST = 7; const MR = .2727, orb = new T.Group(); orb.rotation.x = 5.14 * rad; scene.add(orb);
-  const uM = { tMoon:on(tex(D.moon)), uSun:su, uHeat:on(0) }, moon = new T.Mesh(new T.SphereGeometry(MR, 192, 96), mat(FM, uM)); orb.add(moon);
+  const uM = { tMoon:on(tex(D.moon)), uSun:su, uHeat:on(0) }, moon = new T.Mesh(new T.SphereGeometry(MR, 320, 160), mat(FM, uM)); orb.add(moon);
   const pts = []; for (let i = 0; i <= 256; i++) { const a = i / 256 * Math.PI * 2; pts.push(new T.Vector3(Math.cos(a) * DIST, 0, -Math.sin(a) * DIST)); }
   const ring = new T.LineLoop(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color:0x9fb4d8, transparent:true, opacity:.2, depthWrite:false })); orb.add(ring); ring.visible = false;
+  const uF = { uAge:on(0), uOp:on(0) }, fire = new T.Mesh(new T.SphereGeometry(1, 48, 32), mat(FB, uF, { transparent:true, blending:T.AdditiveBlending, depthWrite:false })); fire.visible = false; fire.renderOrder = 4; scene.add(fire);
+  const NP = 700, pgeo = new T.BufferGeometry(), pvel = new Float32Array(NP * 3), prnd = new Float32Array(NP);
+  for (let i = 0; i < NP; i++) { const a = Math.random() * 6.2832, c = .15 + Math.random() * .85, sp = .5 + Math.random() * 2.4, sn = Math.sqrt(1 - c * c); pvel[i * 3] = Math.cos(a) * sn * sp; pvel[i * 3 + 1] = Math.sin(a) * sn * sp; pvel[i * 3 + 2] = c * sp; prnd[i] = Math.random(); }
+  pgeo.setAttribute('position', new T.BufferAttribute(new Float32Array(NP * 3), 3)); pgeo.setAttribute('vel', new T.BufferAttribute(pvel, 3)); pgeo.setAttribute('rnd', new T.BufferAttribute(prnd, 1));
+  const uP = { uAge:on(0), uK:on(800) }, debris = new T.Points(pgeo, new T.ShaderMaterial({ uniforms:uP, vertexShader:VP, fragmentShader:FP, transparent:true, blending:T.AdditiveBlending, depthWrite:false })); debris.frustumCulled = false; debris.visible = false; debris.renderOrder = 5; scene.add(debris);
+  const MET = []; for (let i = 0; i < 4; i++) { const mesh = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ uniforms:{ uA:on(0) }, vertexShader:VS, fragmentShader:FMT, transparent:true, blending:T.AdditiveBlending, depthWrite:false })); mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 1; scene.add(mesh); MET.push({ mesh, on:false, t:0, life:1.2, p:new T.Vector3(), v:new T.Vector3(), sp:70, len:28, wid:.45 }); }
+  let nextMet = 3;
+  const spawnMet = () => { const m = MET.find(o => !o.on); if (!m) return; const fw = cam.getWorldDirection(new T.Vector3()), rn = () => (Math.random() - .5) * 2, dir = fw.clone().add(new T.Vector3(rn() * .6, rn() * .4, rn() * .6)).normalize(); m.p.copy(cam.position).addScaledVector(dir, 220);
+    const r = new T.Vector3(rn(), rn(), rn()); r.addScaledVector(dir, -r.dot(dir)); m.v.copy(r.normalize()); m.sp = 55 + Math.random() * 60; m.len = 16 + Math.random() * 22; m.life = .8 + Math.random() * .7; m.t = 0; m.on = true; m.mesh.visible = true; };
+  const updMet = dt => { if ($('eMet').checked && !E.crash && E.focus !== 'surf' && (nextMet -= dt) <= 0) { spawnMet(); nextMet = 4 + Math.random() * 7; }
+    for (const m of MET) { if (!m.on) continue; m.t += dt; if (m.t >= m.life) { m.on = false; m.mesh.visible = false; continue; }
+      const head = m.p.clone().addScaledVector(m.v, m.sp * m.t), center = head.clone().addScaledVector(m.v, -m.len / 2), z = cam.position.clone().sub(center).normalize(), y = new T.Vector3().crossVectors(z, m.v).normalize(), x = new T.Vector3().crossVectors(y, z).normalize();
+      m.mesh.matrix.makeBasis(x.multiplyScalar(m.len), y.multiplyScalar(m.wid), z).setPosition(center); m.mesh.matrixWorldNeedsUpdate = true; m.mesh.material.uniforms.uA.value = Math.pow(Math.sin(Math.PI * m.t / m.life), .7); } };
+  const sst = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   let w = innerWidth, h = innerHeight;
   const rt = new T.WebGLMultisampleRenderTarget(w, h, { type:T.HalfFloatType, format:T.RGBAFormat }); rt.samples = 4;
   const comp = new T.EffectComposer(renderer, rt); comp.addPass(new T.RenderPass(scene, cam));
-  const fin = new T.ShaderPass({ uniforms:{ tDiffuse:{ value:null }, uExpo:{ value:1. }, uT:{ value:0 }, uRes:{ value:new T.Vector2(w, h) } }, vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader:FF }); comp.addPass(fin);
+  const fin = new T.ShaderPass({ uniforms:{ tDiffuse:{ value:null }, uExpo:{ value:1. }, uT:{ value:0 }, uFlash:{ value:0 }, uRes:{ value:new T.Vector2(w, h) } }, vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader:FF }); comp.addPass(fin);
   const size = () => { w = innerWidth; h = innerHeight; renderer.setPixelRatio(E.pr); renderer.setSize(w, h, false); comp.setPixelRatio(E.pr); comp.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); fin.uniforms.uRes.value.set(w * E.pr, h * E.pr); };
   E.pr = Math.min(devicePixelRatio || 1, 2); size(); addEventListener('resize', size);
   // ---- camera
-  const C = { th:.9, ph:1.38, d:3.5, gd:3.5, tg:new T.Vector3() }, S = { th:.95, az:0 }, lk = new T.Vector3(), upv = new T.Vector3(0, 1, 0);
+  const C = { th:.9, ph:1.38, d:3.5, gd:3.5, tg:new T.Vector3() }, S = { th:1.38, az:0 }, lk = new T.Vector3(), upv = new T.Vector3(0, 1, 0);
   const FOCUS = { earth:{ d:3.5, n:'地球' }, moon:{ d:.95, n:'月球特寫' }, surf:{ d:3.5, n:'月面看地球' }, all:{ d:19, n:'全景' }, corona:{ d:3.5, n:'日冕' }, aurora:{ d:3.5, n:'極光（低軌道）' }, crash:{ d:10, n:'月球墜落' } };
   const focus = f => { E.focus = f; C.gd = FOCUS[f].d; $('eFocus').textContent = FOCUS[f].n; document.querySelectorAll('[data-focus]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.focus === f))); E.idle = 0; };
   const ptr = new Map(); let pinch = 0;
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); cv.style.cursor = 'grabbing'; pinch = 0; E.idle = 0; });
   cv.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (!p || E.focus === 'corona' || E.focus === 'aurora' || E.focus === 'crash') return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY; E.idle = 0;
-    if (ptr.size === 1) { if (E.focus === 'surf') { S.az = Math.min(Math.max(S.az - dx * .004, -1.5), 1.5); S.th = Math.min(Math.max(S.th - dy * .003, .45), 1.4); }
+    if (ptr.size === 1) { if (E.focus === 'surf') { S.az = Math.min(Math.max(S.az - dx * .004, -1.5), 1.5); S.th = Math.min(Math.max(S.th - dy * .003, .5), 1.75); }
       else { const s = 3.2 / Math.min(cv.clientWidth, cv.clientHeight * 1.4) * Math.min(1, .35 + C.d / 6); C.th -= dx * s; C.ph = Math.min(Math.max(C.ph - dy * s, .12), Math.PI - .12); } }
-    else if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch > 0) { if (E.focus === 'surf') E.fovG = Math.min(Math.max((E.fovG || 62) * pinch / d, 30), 85); else C.gd *= pinch / d; } pinch = d; } });
+    else if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch > 0) { if (E.focus === 'surf') E.fovG = Math.min(Math.max((E.fovG || 38) * pinch / d, 24), 85); else C.gd *= pinch / d; } pinch = d; } });
   const up = e => { ptr.delete(e.pointerId); pinch = 0; if (!ptr.size) cv.style.cursor = ''; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('wheel', e => { e.preventDefault(); if (E.focus === 'corona' || E.focus === 'aurora' || E.focus === 'crash') return; const f = Math.exp(Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode ? 16 : 1))) * .0016); if (E.focus === 'surf') E.fovG = Math.min(Math.max((E.fovG || 62) * f, 30), 85); else C.gd *= f; E.idle = 0; }, { passive:false });
+  cv.addEventListener('wheel', e => { e.preventDefault(); if (E.focus === 'corona' || E.focus === 'aurora' || E.focus === 'crash') return; const f = Math.exp(Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode ? 16 : 1))) * .0016); if (E.focus === 'surf') E.fovG = Math.min(Math.max((E.fovG || 38) * f, 24), 85); else C.gd *= f; E.idle = 0; }, { passive:false });
   // ---- state helpers
   const setSun = () => { const a = E.az * rad, el = E.el; sun.set(Math.cos(el) * Math.cos(a), Math.sin(el), Math.cos(el) * Math.sin(a)); sunM.position.copy(sun).multiplyScalar(300); };
   const setAzEl = (az, el) => { E.az = ((az % 360) + 360) % 360; E.el = el; setSun(); $('eSun').value = E.az; $('eSunO').textContent = Math.round(E.az) + '°'; };
@@ -1783,22 +1823,109 @@ function build(){ const T = THREE, cv = $('eCanvas'), renderer = new T.WebGLRend
     { t:8, title:'月球與月相', text:'月球永遠用同一面朝向地球。月相只是我們從不同角度，看到它被太陽照亮的部分。', run(){ normal(); focus('moon'); } },
     { t:8, title:'站在月球上看地球', text:'站在月球的近側，地球會永遠掛在同一個位置，並不會升起落下，只是慢慢自轉。', run(){ normal(); focus('surf'); } },
     { t:9, title:'日全食', text:'當月球剛好擋在太陽和地球之間，地面上會出現一個移動的暗影。這裡的暗影被放大，方便觀看。', run(){ eclipse('solar'); } },
-    { t:9, title:'日冕', text:'太陽的圓盤被完全遮住時，肉眼才看得到外圍細緻的日冕。這是平常被強光蓋住的太陽大氣。', run(){ focus('corona'); setMoonSpeed(.005); } },
     { t:9, title:'月全食', text:'月球走進地球的影子時，不會完全消失，而是被地球大氣折射的紅光染成暗紅色。', run(){ eclipse('lunar'); } },
-    { t:9, title:'極光', text:'太陽風撞擊高層大氣，在兩極上空形成綠色和紫色的光幕。它只在夜側看得到。', run(){ aurora(); } },
+    { t:9, title:'極光', text:'太陽風撞擊高層大氣，在兩極上空形成以綠色為主、偶爾轉為紅、粉紅、紫、藍的光幕。它只在夜側看得到。', run(){ aurora(); } },
     { t:9, title:'此刻的台灣', text:'這是依現在的真實時間算出的日夜、季節與月相，黃點是台北。', run(){ nowTaipei(); } },
     { t:7, title:'換你了', text:'拖曳旋轉、捲動縮放，也可以打開「地標」點城市飛過去，或用時間軸快轉一整年。', run(){ focus('all'); C.gd = 14; } } ];
-  const tourStop = () => { if (!E.tour) return; E.tour = null; $('eCap').hidden = true; $('eTour').textContent = '導覽'; };
+  const tourStop = () => { if (!E.tour) return; E.tour = null; $('eCap').hidden = true; $('eTour').textContent = '導覽'; if (E.tourPanel && innerWidth > 640) $('ePanel').setAttribute('open', ''); };
   const tourNext = () => { const t = E.tour; t.i++; if (t.i >= TOUR.length) { tourStop(); return; } const s = TOUR[t.i]; t.left = s.t; s.run(); cap(s.title, s.text, s.t, '導覽 ' + (t.i + 1) + ' / ' + TOUR.length + ' · 碰任何東西即可接手'); };
-  $('eTour').onclick = () => { if (E.tour) { tourStop(); return; } E.tour = { i:-1, left:0 }; $('eTour').textContent = '停止導覽'; tourNext(); };
+  $('eTour').onclick = () => { if (E.tour) { tourStop(); return; } E.tourPanel = $('ePanel').hasAttribute('open'); $('ePanel').removeAttribute('open'); E.tour = { i:-1, left:0 }; $('eTour').textContent = '停止導覽'; tourNext(); };
   $('earthView').addEventListener('pointerdown', e => { if (E.tour && !e.target.closest('#eTour')) tourStop(); }, true);
   // ---- transitions: moon crash (Earth -> black hole), arrival (black hole -> Earth)
-  const startCrash = () => { if (E.crash || E.cin) return; tourStop(); leaveTL(); E.paused = false; $('ePause').checked = false; $('eOrbit').checked = false; ring.visible = false; setMoonSpeed(1); E.crash = { t:0, fade:false, done:false }; focus('crash'); C.th = .9; C.ph = 1.0;
-    cap('月球失控了', '月球的軌道一圈圈縮小，離地球越來越近，表面被潮汐與摩擦加熱成紅色…', 7.5); };
-  const finishCrash = async () => { E.crash = null; DIST = 7; uM.uHeat.value = 0; setUI(false); setTab('bh'); focus('earth'); $('eCap').hidden = true; if (window.__bh) window.__bh.launch('earth');
-    const x = $('xfade'); x.style.transition = 'opacity 2.2s'; x.style.opacity = 0; await sleep(2300); x.style.transition = ''; };
+  const startCrash = () => { if (E.crash || E.cin) return; tourStop(); leaveTL(); E.paused = false; $('ePause').checked = false; $('ePanel').removeAttribute('open'); setMoonSpeed(1); ring.visible = false; placeMoon();
+    const ev = mw.clone().normalize(); E.crash = { t:0, ev, sd:new T.Vector3(0, 1, 0).cross(ev).normalize(), imp:-1, fade:false, done:false }; focus('crash');
+    cap('月球失控了', '月球失去軌道的支撐，開始朝地球墜落。越靠近，表面被潮汐與摩擦加熱，慢慢變紅…', 9); };
+  const finishCrash = async () => { E.crash = null; endFx(); DIST = 7; moon.visible = true; fire.visible = false; debris.visible = false; uE.uBlast.value.w = -1; uA.uHot.value = 0; uM.uHeat.value = 0; setUI(false); setTab('bh'); focus('earth'); $('eCap').hidden = true;
+    if (window.__bh) window.__bh.launch('earth'); const x = $('xfade'); x.style.transition = 'opacity 2.2s'; x.style.opacity = 0; await sleep(2300); x.style.transition = ''; };
   const arrive = () => { E.cin = 2; C.d = 40; focus('earth'); cap('回到地球', '穿過奇點之後，回到那顆藍色的星球。', 4); setTimeout(() => { E.cin = 0; }, 4000); };
   $('eToBH').onclick = startCrash; E.api = { arrive };
+  // ---- 月面地景
+  const gs = new T.Scene(), gcam = new T.PerspectiveCamera(40, 1, .1, 3000), L = new T.Vector3(.75, .36, .3).normalize();
+  const hs = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const nz = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = sst(0, 1, x - i), v = sst(0, 1, y - j); return (hs(i, j) * (1 - u) + hs(i + 1, j) * u) * (1 - v) + (hs(i, j + 1) * (1 - u) + hs(i + 1, j + 1) * u) * v; };
+  const CR = [[-9, -20, 6], [12, -24, 7], [8, -11, 2.8], [-4, -48, 9], [30, -70, 16], [-38, -60, 13]]; for (let i = 0; i < 140; i++) CR.push([(hs(i, 1) - .5) * 260, (hs(i, 2) - .5) * 260, .6 + Math.pow(hs(i, 3), 4) * 7]);
+  const H = (x, z) => { const r = Math.hypot(x, z); let y = (nz(x * .08, z * .08) - .5) * 1.1 + (nz(x * .4, z * .4) - .5) * .22;
+    for (const c of CR) { if (Math.abs(x - c[0]) > c[2] * 1.8 || Math.abs(z - c[1]) > c[2] * 1.8) continue; const d = Math.hypot(x - c[0], z - c[1]) / c[2]; if (d < 1.8) y += c[2] * (d < 1 ? (d * d - 1) * .16 : 0) + c[2] * .045 * Math.exp(-((d - 1) ** 2) * 14); }
+    return y + sst(90, 260, r) * Math.pow(nz(x * .011 + 7, z * .011), 2) * 24 - r * r / 9000; };
+  const gmat = new T.ShaderMaterial({ side:T.DoubleSide, uniforms:{ uL:on(L), tM:uM.tMoon, uDay:on(1), uES:on(0) }, vertexShader:`attribute float sh; varying float vS; varying vec3 vP,vN; void main(){ vec4 w=vec4(position,1.); vec3 n=normal;
+#ifdef USE_INSTANCING
+  w=instanceMatrix*w; n=mat3(instanceMatrix)*n; vS=2.;
+#else
+  vS=sh;
+#endif
+  vP=w.xyz; vN=n; gl_Position=projectionMatrix*viewMatrix*w; }`, fragmentShader:`uniform vec3 uL; uniform sampler2D tM; uniform float uDay,uES; varying float vS; varying vec3 vP,vN; ${NOI}
+void main(){ vec3 N=normalize(vN); float d=length(vP-cameraPosition), h=fb(vP*1.3)*.1*exp(-d/25.)+(fb(vP*5.)*.05+vn(vP*17.)*.012)*exp(-d/9.);
+  vec3 sx=dFdx(vP), sy=dFdy(vP), a=cross(sy,N), b=cross(N,sx); float det=dot(sx,a); N=normalize(abs(det)*N-sign(det)*(dFdx(h)*a+dFdy(h)*b));
+  vec2 p1=abs(fract(vP.xz*.009)*2.-1.), p2=abs(fract(vP.xz*.07+.3)*2.-1.), p3=abs(fract(vP.xz*.31)*2.-1.);
+  float m=texture2D(tM,p1).r+texture2D(tM,p2).r+texture2D(tM,p3).r*exp(-d/25.)+.5*(1.-exp(-d/25.))-1.5, g=(vn(vP*9.)-.5)*exp(-d/14.);
+  float rk=step(1.5,vS), al=.05*clamp(1.+m*.6+g*.5,.55,1.45)*mix(1.,.55+.95*fb(vP*6.),rk), sv=min(vS,1.);
+  vec3 lit=vec3(max(dot(N,uL),0.)*sv*3.8*uDay+.06*uDay)+vec3(.22,.34,.6)*uES*(.5+.5*N.y); gl_FragColor=vec4(vec3(1.01,.99,.96)*al*lit,1.); }` });
+  const rockG = new T.IcosahedronGeometry(1, 3), rp = rockG.attributes.position, o3 = new T.Object3D();
+  for (let i = 0; i < rp.count; i++) { const v = new T.Vector3().fromBufferAttribute(rp, i); v.multiplyScalar(.7 + hs(Math.round(v.x * 9), Math.round(v.y * 9 + v.z * 23)) * .6); rp.setXYZ(i, v.x, v.y, v.z); } for (let i = 0; i < rp.count; i++) { const v = new T.Vector3().fromBufferAttribute(rp, i), f = p => Math.sin(p.x * 3.1 + p.y * 1.7) * Math.sin(p.y * 2.9 - p.z * 2.3) * Math.sin(p.z * 3.7 + p.x); v.multiplyScalar(1 + .22 * f(v) + .12 * f(v.clone().multiplyScalar(2.7))); v.x = Math.min(v.x, .82); v.y = Math.max(Math.min(v.y, .78), -.6); rp.setXYZ(i, v.x, v.y, v.z); } rockG.computeVertexNormals(); if (0) { const n = rockG.attributes.normal; for (let i = 0; i < rp.count; i++) { const v = new T.Vector3().fromBufferAttribute(rp, i).normalize().multiplyScalar(1.4).add(new T.Vector3().fromBufferAttribute(n, i)).normalize(); n.setXYZ(i, v.x, v.y, v.z); } }
+  let built = false; const buildGround = () => { if (built) return; built = true;
+  const tg = new T.PlaneGeometry(1, 1, 260, 170), tp = tg.attributes.position, sh = new Float32Array(tp.count);
+  for (let i = 0; i < tp.count; i++) { const a = (tp.getX(i) + .5) * Math.PI * 2, r = .4 * Math.pow(1500, .5 - tp.getY(i)), x = Math.sin(a) * r, z = -Math.cos(a) * r, y = H(x, z); tp.setXYZ(i, x, y, z);
+    let lit = 1; for (let t = .5; t < 40; t *= 1.6) lit = Math.min(lit, sst(-.02 * t, .03 * t, y + L.y * t - H(x + L.x * t, z + L.z * t))); sh[i] = lit; }
+  tg.setAttribute('sh', new T.BufferAttribute(sh, 1)); tg.computeVertexNormals(); { const n = tg.attributes.normal; let sum = 0; for (let i = 0; i < n.count; i++) sum += n.getY(i); if (sum < 0) for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); }
+  gs.add(new T.Mesh(tg, gmat));
+  const rocks = new T.InstancedMesh(rockG, gmat, 722);
+  for (let i = 0; i < 700; i++) { const a = hs(i, 4) * 6.283, r = 3 + Math.pow(hs(i, 5), 1.6) * 80, k = .03 + Math.pow(hs(i, 6), 7) * .5, x = Math.sin(a) * r, z = -Math.cos(a) * r; o3.position.set(x, H(x, z) + k * .25, z); o3.scale.set(k, k * .7, k); o3.rotation.set(i, i * 2, i * 3); o3.updateMatrix(); rocks.setMatrixAt(i, o3.matrix); } gs.add(rocks);
+  const peb = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), gmat, 7000), dsc = new T.InstancedMesh(new T.CircleGeometry(1, 14), new T.MeshBasicMaterial({ color:0, transparent:true, opacity:.72, depthWrite:false }), 60);
+  for (let i = 0; i < 7000; i++) { const a = hs(i, 21) * 6.283, r = 1.5 + Math.pow(hs(i, 22), 1.5) * 40, k = .012 + Math.pow(hs(i, 23), 5) * .08, x = Math.sin(a) * r, z = -Math.cos(a) * r; o3.position.set(x, H(x, z) + k * .3, z); o3.scale.set(k, k * .7, k); o3.rotation.set(i, i * 3, i * 7); o3.updateMatrix(); peb.setMatrixAt(i, o3.matrix); }
+  [[-6, -11, .75], [-2.6, -9, .55], [6, -8, .8], [-1, -6.5, .3], [7.5, -14, .5], [11, -13, .45], [-10, -16, .4], [3.5, -5.5, .14]].concat(Array.from({ length:14 }, (_, i) => [(hs(i, 31) - .5) * 34, -7 - hs(i, 32) * 26, .2 + hs(i, 33) * .25])).forEach((b, i) => { const [x, z, k] = b, m = 700 + i; o3.rotation.set(0, i * 2.1, 0); o3.position.set(x, H(x, z) + k * .35, z); o3.scale.set(k * 1.2, k * .8, k); o3.updateMatrix(); rocks.setMatrixAt(m, o3.matrix);
+    const sx = x - L.x * k * 1.7, sz = z - L.z * k * 1.7; o3.position.set(sx, H(sx, sz) + .05, sz); o3.rotation.set(-Math.PI / 2, 0, Math.atan2(L.z, -L.x)); o3.scale.set(k * 2, k * .8, 1); o3.updateMatrix(); dsc.setMatrixAt(i, o3.matrix); });
+  dsc.count = 22; gs.add(peb, dsc);
+  const eye = H(0, 0) + 2.4; gcam.position.set(0, eye, 0);
+  };
+  const gPass = new T.RenderPass(gs, gcam); gPass.clear = false; gPass.clearDepth = true; gPass.enabled = false; comp.insertPass(gPass, 1);
+  const bloom = new T.UnrealBloomPass(new T.Vector2(w, h), 1, .6, .82); bloom.enabled = false; comp.insertPass(bloom, 2);
+  // ---- 撞擊特效
+  const uB = { uC:on(new T.Vector3(0, 0, 1)), uAge:on(0), uInvP:uR.uInvP, uCamW:uR.uCamW };
+  const ball = new T.Mesh(new T.PlaneGeometry(2, 2), mat(`uniform vec3 uC; uniform float uAge; uniform mat4 uInvP,uCamW; varying vec2 vQ; ${NOI}
+void main(){ vec4 v=uInvP*vec4(vQ,1.,1.); vec3 ro=cameraPosition, rd=normalize((uCamW*vec4(v.xyz/v.w,0.)).xyz);
+  float R=.15+.5*(1.-exp(-uAge*2.2)); vec3 c=uC*(1.+R*.15); float b=dot(ro-c,rd), q=b*b-dot(ro-c,ro-c)+R*R; if(q<0.) discard;
+  float t=-b-sqrt(q), dl=2.*sqrt(q)/36.; t+=dl*fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5); vec4 acc=vec4(0.);
+  for(int i=0;i<36;i++){ vec3 p=ro+rd*t; t+=dl; if(length(p)<1.) break; float d=length(p-c)/R, n=fb((p-c)/R*3.2-uC*uAge*1.2);
+    float den=smoothstep(1.,.45,d+(n-.5)*1.3); if(den<.01) continue; float heat=1.25-d+(n-.5)*1.6-uAge*.09;
+    vec3 col=mix(vec3(.05,.025,.02),vec3(1.6,.22,.02),smoothstep(0.,.35,heat)); col=mix(col,vec3(4.,2.6,1.1),smoothstep(.35,.85,heat));
+    col*=mix(vec3(1.),vec3(.6,.14,.12),smoothstep(2.5,7.,uAge)); float a=den*min(dl/R*7.,1.); acc+=(1.-acc.a)*vec4(col*a,a); if(acc.a>.97) break; }
+  gl_FragColor=acc*(1.-smoothstep(1.,3.2,uAge)); }`, uB, { vertexShader:VQ, transparent:true, depthTest:false, depthWrite:false, blending:T.CustomBlending, blendSrc:T.OneFactor, blendDst:T.OneMinusSrcAlphaFactor })); ball.frustumCulled = false; ball.visible = false; ball.renderOrder = 4; scene.add(ball);
+  const uG = on(new T.Vector3()), chunks = new T.InstancedMesh(rockG, new T.ShaderMaterial({ uniforms:{ uS:su, uG }, vertexShader:`varying vec3 vN,vL; void main(){ vL=position+instanceMatrix[3].xyz*7.; vN=mat3(instanceMatrix)*normal; gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.); }`, fragmentShader:`uniform vec3 uS,uG; varying vec3 vN,vL; ${NOI} void main(){ vec3 n=normalize(vN); float k=fb(vL*2.3); gl_FragColor=vec4(vec3(.055,.042,.036)*(.6+k)*(max(dot(n,uS),0.)*2.+.2)+uG*(smoothstep(.56,.8,k)*1.5+.04),1.); }` }), 520); chunks.frustumCulled = false; chunks.visible = false; scene.add(chunks);
+  const ring2 = new T.Mesh(new T.RingGeometry(1.25, 2.25, 160, 8), new T.ShaderMaterial({ uniforms:{ uA:on(0), uRot:on(0) }, side:T.DoubleSide, transparent:true, depthWrite:false, blending:T.AdditiveBlending, vertexShader:`varying vec3 vL; void main(){ vL=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`, fragmentShader:`uniform float uA,uRot; varying vec3 vL; ${NOI}  void main(){ float r=length(vL.xy), th=atan(vL.y,vL.x)-uRot; vec2 c=vec2(cos(th),sin(th)); float n=fb(vec3(c*3.5,r*13.)), k=fb(vec3(c*9.,r*5.)); float a=smoothstep(1.3,1.55,r)*smoothstep(2.25,1.75,r)*smoothstep(.34,.72,n); gl_FragColor=vec4((vec3(.38,.045,.006)+vec3(1.1,.28,.02)*pow(smoothstep(.45,.82,k),2.))*a*uA,1.); }` })); ring2.rotation.set(-1.22, 0, -.2, 'ZXY'); ring2.visible = false; scene.add(ring2);
+  const EN = 2600, eg = new T.BufferGeometry(), er = new Float32Array(EN * 3); for (let i = 0; i < EN * 3; i++) er[i] = Math.random(); eg.setAttribute('position', new T.BufferAttribute(er, 3));
+  const uT = { uO:on(new T.Vector3()), uD:on(new T.Vector3()), uT:on(0), uA:on(0), uK:uP.uK };
+  const tail = new T.Points(eg, new T.ShaderMaterial({ uniforms:uT, transparent:true, depthWrite:false, blending:T.AdditiveBlending, vertexShader:`uniform vec3 uO,uD; uniform float uT,uK; varying float vF,vR; void main(){ float f=fract(position.x+uT*(.15+.25*position.y)), a=position.y*6.283; vec3 s=vec3(cos(a),sin(a),sin(position.z*40.))*(.2+f*.45)*sqrt(position.z); vec4 mv=viewMatrix*vec4(uO+uD*f*2.6+s,1.); vF=f; vR=position.z; gl_PointSize=(.008+.05*pow(position.y,5.))*uK/max(-mv.z,.1); gl_Position=projectionMatrix*mv; }`, fragmentShader:`uniform float uA; varying float vF,vR; void main(){ float a=smoothstep(.5,0.,length(gl_PointCoord-.5)); gl_FragColor=vec4(mix(vec3(1.,.65,.2),vec3(.5,.1,.03),vF)*a*(1.-vF)*uA*(1.+vR),1.); }` })); tail.frustumCulled = false; tail.visible = false; scene.add(tail);
+  const V = (x, y, z) => new T.Vector3(x, y, z), EV = V(0, 0, 1), HIT = 8.1;
+  const gold = V(1.6, 1.05, .3), orange = V(1.5, .34, .03), crimson = V(.34, .015, .025);
+  const KF = [[0, 108,62,38, 262,140,84], [2.4, 110,64,46, 256,128,87], [4.1, 112,65,57, 254,135,87], [5.7, 130,63,73, 240,125,66], [6.5, 148,77,80, 228,135,50], [7.3, 144,85,86, 219,126,42], [8.1, 146,90,85, 200,95,30], [9.2, 160,95,88, 200,95,30], [11, 178,102,76, 200,95,30], [14, 182,102,60, 200,95,30], [18, 182,102,58, 200,95,30]];
+  const key = t => { let i = 0; while (i < KF.length - 2 && t > KF[i + 1][0]) i++; const a = KF[i], b = KF[i + 1], u = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))); return a.map((v, j) => v + (b[j] - v) * u); };
+  const FPX = 335, camAt = k => V(-(k[1] - 182) / FPX, (k[2] - 102.5) / FPX, 1).multiplyScalar(FPX / k[3]);
+  const moonAt = k => { const z = FPX * MR / k[6]; return camAt(k).add(V((k[4] - 182) / FPX * z, -(k[5] - 102.5) / FPX * z, -z)); };
+  const HN = moonAt(key(HIT)).normalize();
+  const shell = new T.Mesh(new T.SphereGeometry(1, 64, 48), mat(`uniform float uA; varying vec3 vN,vP; void main(){ float f=pow(1.-abs(dot(normalize(vN),normalize(cameraPosition-vP))),3.5); gl_FragColor=vec4(vec3(1.,.82,.7)*f*uA,1.); }`, { uA:on(0) }, { transparent:true, blending:T.AdditiveBlending, depthWrite:false })); shell.visible = false; shell.renderOrder = 7; scene.add(shell);
+  const orbit = new T.Line(new T.BufferGeometry().setFromPoints(new T.QuadraticBezierCurve3(V(.9, .5, -.3), V(4.5, 1.1, 0), V(1.5, .2, 5)).getPoints(80)), new T.LineBasicMaterial({ color:0x8fa6c8, transparent:true, opacity:.25 })); orbit.visible = false; scene.add(orbit);
+  const pc = document.createElement('canvas'); pc.width = pc.height = 128; { const g = pc.getContext('2d'); for (let i = 0; i < 90; i++) { const a = hs(i, 41) * 6.283, r = Math.sqrt(hs(i, 42)) * 38, x = 64 + Math.cos(a) * r, y = 64 + Math.sin(a) * r, q = 8 + hs(i, 43) * 18, gr = g.createRadialGradient(x, y, 0, x, y, q); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); } }
+  const smokeT = new T.CanvasTexture(pc), smoke = Array.from({ length:34 }, (_, i) => { const m = new T.Sprite(new T.SpriteMaterial({ map:smokeT, color:new T.Color(.06, .035, .028), transparent:true, depthWrite:false })); m.visible = false; m.renderOrder = 5; scene.add(m); return m; });
+  const crashStep = (c, dt) => { if (!c.t) { earth.rotation.y = cloud.rotation.y = 130 * rad; } c.t += dt; const ag = c.t - HIT;
+    const M = moonAt(key(Math.min(c.t, HIT))); moon.position.copy(orb.worldToLocal(M.clone())); moon.rotation.set(0, -.4 + c.t * .04, 0); orb.updateMatrixWorld(true); mw.copy(M); moon.visible = ag < .1;
+    const heat = sst(1.4, 6, c.t); uM.uHeat.value = heat; sun.set(.55, .35, .75).normalize(); sunM.position.copy(sun).multiplyScalar(300);
+    uT.uO.value.copy(M); uT.uD.value.set(-.85, -.4, -.3).normalize(); uT.uT.value = c.t; uT.uA.value = ag < 0 ? sst(3, 5.5, c.t) * .8 : 0; tail.visible = uT.uA.value > 0;
+    orbit.visible = false; orbit.material.opacity = .28 * (1 - heat);
+    fin.uniforms.uFlash.value = ag < 0 ? sst(-.12, 0, ag) : Math.exp(-ag * 4.5); fin.uniforms.uExpo.value = 1; bloom.strength = ag < 0 ? .2 + heat * .45 : .25 + 1.4 * Math.exp(-ag * 1.5);
+    if (ag >= 0) { if (c.imp < 0) { c.imp = c.t; $('eCap').hidden = true; debris.visible = true; debris.position.copy(HN); debris.quaternion.setFromUnitVectors(EV, HN); ball.visible = shell.visible = true; uB.uC.value.copy(HN); }
+      uB.uAge.value = ag; uP.uAge.value = ag * .8; uE.uBlast.value.set(HN.x, HN.y, HN.z, ag); uA.uHot.value = .45 * sst(.5, 3, ag); uC.uOn.value = $('eCloud').checked ? 1 - .9 * sst(0, 1.5, ag) : 0;
+      shell.position.copy(HN); shell.scale.setScalar(.1 + .95 * (1 - Math.exp(-ag * 1.8))); shell.material.uniforms.uA.value = 1.6 * (1 - sst(.4, 2, ag));
+      smoke.forEach((m, i) => { const t = sst(.8 + hs(i, 51) * 2, 4 + hs(i, 51) * 2, ag), p = HN.clone().add(V(hs(i, 52) - .5, hs(i, 53) - .5, hs(i, 54) - .5).multiplyScalar(2.3)).normalize().multiplyScalar(1.03 + .14 * t + hs(i, 55) * .08); m.visible = t > 0; m.position.copy(p); m.scale.setScalar(.15 + t * (.2 + hs(i, 56) * .3)); m.material.opacity = .75 * t; m.material.rotation = i + ag * .06; });
+      uG.value.set(.8, .13, .008); const grow = sst(1.2, 4.5, ag); ring2.visible = chunks.visible = grow > 0; ring2.material.uniforms.uA.value = grow * .85; ring2.material.uniforms.uRot.value = ag * .07;
+      for (let i = 0; i < 520; i++) { const th = hs(i, 11) * 6.283 + ag * (.16 + hs(i, 12) * .1), rr = 1.15 + grow * (.25 + hs(i, 16) * .75); o3.position.set(Math.cos(th) * rr, Math.sin(th) * rr, (hs(i, 15) - .5) * .14).applyQuaternion(ring2.quaternion); o3.scale.setScalar((.004 + Math.pow(hs(i, 13), 8) * .07) * grow); o3.rotation.set(i + ag, i * 2, 0); o3.updateMatrix(); chunks.setMatrixAt(i, o3.matrix); } chunks.instanceMatrix.needsUpdate = true;
+      if (ag > 8 && !c.fade) { c.fade = true; const x = $('xfade'); x.style.transition = 'opacity 1.9s'; x.style.background = '#000'; x.style.opacity = 1; }
+      if (ag > 10 && !c.done) { c.done = true; finishCrash(); } } };
+  const crashCam = c => { const pos = camAt(key(c.t)), look = pos.clone().add(V(0, 0, -1)); const d = c.t - HIT; if (d >= 0 && d < 1.2) { const j = V(Math.random() - .5, Math.random() - .5, 0).multiplyScalar(.05 * (1 - d / 1.2)); pos.add(j); look.add(j); }
+    E.fov = 2 * Math.atan(Math.tan(17 * rad) / Math.min(1, cam.aspect / 1.6)) / rad; cam.position.copy(pos); lk.copy(look); upv.set(0, 1, 0); return [pos, look]; };
+  const endFx = () => { smoke.forEach(m => m.visible = false); fin.uniforms.uFlash.value = 0; shell.visible = orbit.visible = ring2.visible = chunks.visible = tail.visible = ball.visible = bloom.enabled = false; fin.uniforms.uExpo.value = 1; uC.uOn.value = $('eCloud').checked ? 1 : 0; setSun(); };
+  // ---- 極光配色：70% 綠，其餘五色各 6%，隨機輪流、漸層轉場
+  const AC = [['紅色', 1, .06, .08], ['粉紅色', 1, .3, .55], ['紫紅色', .85, .05, .6], ['藍色', .08, .3, 1], ['深紫色', .32, .05, .9]]; let bag = [], at = 7, cur = null;
+  const aurStep = dt => { at += dt; if (!cur || at >= 20) { if (cur) at = 0; if (!bag.length) bag = AC.slice().sort(() => Math.random() - .5); cur = bag.pop(); uR.uCol.value.setRGB(cur[1], cur[2], cur[3]); } uR.uMix.value = sst(11, 14, at) * (1 - sst(17, 20, at)); };
   // ---- photo
   const shoot = () => { const pr = E.pr; E.pr = Math.min(3, Math.max(2, pr * 1.5)); size(); comp.render(); const url = cv.toDataURL('image/jpeg', .93); E.pr = pr; size(); $('eShotImg').src = url; $('eShotBox').hidden = false; };
   // ---- frame
@@ -1808,33 +1935,37 @@ function build(){ const T = THREE, cv = $('eCanvas'), renderer = new T.WebGLRend
     const dt = Math.min((now - E.last) / 1000 || .016, .1); E.last = now; E.t += dt; ftEma += (dt * 1000 - ftEma) * .05; if (E.hold > 0) E.hold -= dt;
     if (E.tl) { if (!E.paused) { E.date += dt * 1000 * E.rate; sunM.rotation.y += dt * .02; } applyDate(E.date); }
     else if (!E.paused) { const er = .05 * E.spd; earth.rotation.y += dt * er; cloud.rotation.y += dt * er * 1.12; if (!E.crash) E.ma += dt * .07 * E.mspd; sunM.rotation.y += dt * .02; }
-    if (E.crash) { const c = E.crash; c.t += dt; const u = Math.min(c.t / 9, 1); DIST = 7 - 5.55 * Math.pow(u, 1.8); E.ma += dt * .28 * Math.pow(7 / DIST, 1.5); uM.uHeat.value = Math.min(1, Math.max(0, (u - .15) / .75)); C.gd = 10 - 5.2 * u;
-      if (!c.fade && u >= .72) { c.fade = true; const x = $('xfade'); x.style.transition = 'opacity 2.6s'; x.style.background = '#000'; x.style.opacity = 1; }
-      if (c.t >= 9.4 && !c.done) { c.done = true; finishCrash(); } }
-    placeMoon(); uR.uT.value = E.t % 1000; earth.getWorldQuaternion(qE); awV.copy(ax).applyQuaternion(qE); e1V.copy(e1).applyQuaternion(qE); aur.visible = uR.uOn.value > 0;
+    if (E.crash) crashStep(E.crash, dt);
+    if (!E.crash) placeMoon(); aurStep(dt); uR.uT.value = E.t % 1000; earth.getWorldQuaternion(qE); awV.copy(ax).applyQuaternion(qE); e1V.copy(e1).applyQuaternion(qE); aur.visible = uR.uOn.value > 0 && !E.crash && E.focus !== 'surf'; uS.uTw.value = E.t % 1000;
     if (E.tour && (E.tour.left -= dt) <= 0) tourNext();
     if (E.capT > 0 && (E.capT -= dt) <= 0) $('eCap').hidden = true;
     E.idle += dt; if ($('eAuto').checked && E.idle > 2.5 && !ptr.size && !E.paused && !E.tl && E.focus !== 'surf' && E.focus !== 'corona' && E.focus !== 'aurora' && E.focus !== 'crash') C.th += dt * .035;
     const k = 1 - Math.exp(-dt * (E.cin ? 1.4 : 3.2)), kk = 1 - Math.exp(-dt * 8), surf = E.focus === 'surf';
     const ss = E.focus === 'corona' ? 2.4 : 1; sunM.scale.setScalar(sunM.scale.x + (ss - sunM.scale.x) * k); uS.uSunR.value = .0167 * sunM.scale.x;
     C.d += (C.gd - C.d) * k; C.gd = Math.min(Math.max(C.gd, E.focus === 'moon' ? .5 : 1.35), E.cin ? 260 : 60); C.tg.lerp(E.focus === 'moon' ? mw : new T.Vector3(), k);
-    const fg = surf ? (E.fovG || 62) : E.focus === 'corona' ? 18 : E.focus === 'aurora' ? 55 : 30; E.fov += (fg - E.fov) * k; if (Math.abs(cam.fov - E.fov) > .01) { cam.fov = E.fov; cam.updateProjectionMatrix(); }
+    const fg = surf ? (E.fovG || 40) : E.focus === 'corona' ? 18 : E.focus === 'aurora' ? 55 : E.focus === 'crash' ? E.fov : 30; E.fov += (fg - E.fov) * k; const nr = surf ? .0015 : .02; if (Math.abs(cam.fov - E.fov) > .01 || cam.near !== nr) { cam.fov = E.fov; cam.near = nr; cam.updateProjectionMatrix(); }
     let pos, look, upd;
-    if (surf) { const n0 = mw.clone().normalize().negate(), Tv = new T.Vector3(0, 1, 0).cross(n0).normalize(), dir = n0.clone().multiplyScalar(Math.cos(S.th)).addScaledVector(new T.Vector3(0, 1, 0), Math.cos(S.az) * Math.sin(S.th)).addScaledVector(Tv, Math.sin(S.az) * Math.sin(S.th)).normalize();
-      pos = mw.clone().addScaledVector(dir, MR + .012); const ve = pos.clone().multiplyScalar(-1).normalize(); look = pos.clone().add(ve.multiplyScalar(Math.cos(.28)).addScaledVector(dir, -Math.sin(.28))); upd = dir.clone(); }
+    let gq = null;
+    if (surf) { const e = mw.clone().normalize().negate(), x = e.clone().cross(V(0, 1, 0)).normalize(), u0 = x.clone().cross(e), el = .2, f = e.clone().multiplyScalar(Math.cos(el)).addScaledVector(u0, -Math.sin(el)), up = e.clone().multiplyScalar(Math.sin(el)).addScaledVector(u0, Math.cos(el));
+      gcam.rotation.set(.05 + (1.38 - S.th) * .5, -S.az, 0, 'YXZ'); gcam.fov = E.fov; gcam.aspect = cam.aspect; gcam.updateProjectionMatrix();
+      gq = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x, up, f.negate())).multiply(gcam.quaternion); pos = e.multiplyScalar(-7.6); look = V(0, 0, 0); upd = up; }
+    else if (E.focus === 'crash' && E.crash) { [pos, look] = crashCam(E.crash); upd = V(0, 1, 0); }
     else if (E.focus === 'aurora') { const aw = awV.clone().normalize(); let en = sun.clone().sub(aw.clone().multiplyScalar(sun.dot(aw))).negate(); if (en.lengthSq() < 1e-4) en.set(0, 0, 1); en.normalize();
-      const pc = aw.clone().multiplyScalar(Math.cos(.62)).addScaledVector(en, Math.sin(.62)); pos = pc.clone().multiplyScalar(1.06); const tg = aw.clone().sub(pc.clone().multiplyScalar(aw.dot(pc))).normalize(); look = pos.clone().add(tg).addScaledVector(pc, .1); upd = pc.clone(); }
+      const pc = aw.clone().multiplyScalar(Math.cos(.55)).addScaledVector(en, Math.sin(.55)); pos = pc.clone().multiplyScalar(1.12); const tg = aw.clone().sub(pc.clone().multiplyScalar(aw.dot(pc))).normalize(); look = pos.clone().add(tg).addScaledVector(pc, -.36); upd = pc.clone(); }
     else if (E.focus === 'corona') { pos = sun.clone().multiplyScalar(1.7).add(new T.Vector3(0, .12, 0)); look = sunM.position.clone(); upd = new T.Vector3(0, 1, 0); }
     else { pos = new T.Vector3(C.tg.x + C.d * Math.sin(C.ph) * Math.cos(C.th), C.tg.y + C.d * Math.cos(C.ph), C.tg.z + C.d * Math.sin(C.ph) * Math.sin(C.th)); look = C.tg.clone(); upd = new T.Vector3(0, 1, 0); }
-    cam.position.lerp(pos, kk); lk.lerp(look, kk); upv.lerp(upd, kk); cam.up.copy(upv).normalize(); cam.lookAt(lk);
+    cam.position.lerp(pos, kk); lk.lerp(look, kk); upv.lerp(upd, kk); cam.up.copy(upv).normalize(); cam.lookAt(lk); if (gq) { cam.position.copy(pos); cam.quaternion.copy(gq); }
+    if (surf) buildGround(); gPass.enabled = surf; sunM.visible = !surf; uS.uStar.value = surf ? 1 : 0; moon.visible = !surf && (!E.crash || moon.visible); bloom.enabled = !!E.crash; uS.uDim.value = surf ? .2 : 1; uA.uOn.value = !E.crash && $('eAtm').checked ? (surf ? .5 : 1) : 0;
     const cm = mw.clone().sub(cam.position), cs = sunM.position.clone().sub(cam.position), ra = Math.asin(Math.min(MR / cm.length(), 1)), rs = Math.asin(5 * sunM.scale.x / cs.length());
-    E.ecl = Math.min(1, Math.max(0, (ra + rs - cm.angleTo(cs)) / (2 * rs))); uS.uEcl.value = E.ecl;
+    E.ecl = surf ? 0 : Math.min(1, Math.max(0, (ra + rs - cm.angleTo(cs)) / (2 * rs))); uS.uEcl.value = E.ecl;
     ring.material.opacity = .24 * Math.min(1, Math.max(0, (C.d - 6) / 10)) * (surf ? 0 : 1); fin.uniforms.uT.value = E.t % 100;
     if ((hudT -= dt) < 0) { hudT = .25; const m = mw.clone().normalize(), psi = Math.atan2(sun.clone().cross(m).y, sun.dot(m)), k2 = (1 - Math.cos(psi)) / 2, idx = Math.round(((psi + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8;
       $('ePhase').textContent = NAMES[idx]; $('eIllum').textContent = Math.round(k2 * 100) + '%';
       const lat = DIST * Math.sqrt(Math.max(0, 1 - m.dot(sun) ** 2)); $('eEvt').textContent = m.dot(sun) > 0 && lat < .3 ? '日食進行中' : m.dot(sun) < 0 && lat < 1.2 ? '月食進行中' : '–';
       if (E.tl) { const p = twParts(E.date); $('eTime').textContent = '台灣 ' + p.mo + '/' + p.dd + ' ' + pad(Math.floor(p.h)) + ':' + pad(Math.floor(p.h % 1 * 60)); if (E.hold <= 0) { $('eDay').value = p.day; $('eHour').value = p.h; showTime(p); } } else $('eTime').textContent = '模擬'; }
-    updLabels(); comp.render();
+    updMet(dt); uP.uK.value = h * E.pr * .5 / Math.tan(cam.fov * rad / 2); updLabels(); if (E.focus === 'aurora') $('eEvt').textContent = '極光 ' + (uR.uMix.value > .5 ? cur[0] : '綠色');
+    const keep = sun.clone(); if (surf && !E.tl) sun.copy(mw).normalize().applyAxisAngle(V(0, 1, 0), 1.05); uE.uNightOn.value = $('eNight').checked ? (surf ? 0 : 1) : 0; uE.uDk.value = surf ? 0 : 1; uE.uRim.value = E.crash ? 0 : 1;
+    if (surf) { const m = mw.clone().normalize(), c = sun.dot(m), day = E.tl ? sst(-.15, .35, -c) : 1; gmat.uniforms.uDay.value = day; gmat.uniforms.uES.value = (1 - day) * (1 + c) * .3; } comp.render(); sun.copy(keep);
     if (E.shot) { E.shot = false; shoot(); }
     if (ftEma > 26 && E.pr > 1) { if (++bad > 90) { E.pr = Math.max(1, E.pr - .25); size(); bad = 0; ftEma = 16; } } else bad = 0; }
   lk.set(0, 0, 0); cam.position.set(0, 1, 3.5); setAzEl(40, .06); placeMoon(); requestAnimationFrame(frame);
