@@ -39,9 +39,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 #list.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .grid .card{flex-direction:column;justify-content:center;text-align:center;gap:.4rem;aspect-ratio:1;padding:.6rem;min-width:0}
 .grid .card:hover{transform:translateY(-6px)}
-.grid .icon{width:52px;height:52px;font-size:1.6rem}
 .grid .card b{flex:none;max-width:100%;font-size:.9rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .grid .card small{display:none}
+.thumb{flex:none;width:72px;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:#2a1a5e14}
+#list.grid{grid-template-columns:repeat(auto-fill,minmax(min(180px,45%),1fr))}
+.grid .thumb{width:100%}
+.grid .card{aspect-ratio:auto;justify-content:flex-start}
+.grid .icon{width:100%;height:auto;aspect-ratio:16/10;font-size:2.4rem}
 .empty{grid-column:1/-1;text-align:center}
 @media(prefers-reduced-motion:reduce){body,h1{animation:none}canvas{display:none}.card{transition:none}}
 </style>
@@ -60,7 +64,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 <script>
 const HOME = "https://flydav003-alt.github.io/david/";
 const API = "https://api.github.com/repos/flydav003-alt/library/contents/files";
-let ITEMS = [];
+let ITEMS = [], THUMBS = {};
 
 const $ = id => document.getElementById(id);
 const types = ["報告", "連結"];
@@ -87,7 +91,14 @@ function render(){
   const cards = ITEMS.filter(i => (cur === "全部" || i.type === cur) && (i.title + i.desc).toLowerCase().includes(q)).map(i => {
     const a = el("a","","card");
     a.href = i.url; a.title = i.title; a.target = "_blank"; a.rel = "noopener";
-    a.append(el("span", i.title[0], "icon"), el("b", i.title), el("small", i.desc), el("span", i.type, "tag"));
+    const icon = el("span", i.title[0], "icon");
+    let pic = icon;
+    if(THUMBS[i.url]){
+      pic = el("img", "", "thumb");
+      pic.src = THUMBS[i.url]; pic.alt = ""; pic.loading = "lazy";
+      pic.onerror = () => pic.replaceWith(icon);
+    }
+    a.append(pic, el("b", i.title), el("small", i.desc), el("span", i.type, "tag"));
     return a;
   });
   $("list").replaceChildren(...(cards.length ? cards : [el("p","找不到符合的項目","empty")]));
@@ -102,6 +113,7 @@ async function load(){
       .map(f => ({title:f.name.replace(/\.html?$/i,""), desc:"HTML 報告", type:"報告", url:"files/" + encodeURIComponent(f.name)})))
     .catch(() => [{title:"報告清單暫時讀不到", desc:"請稍後重新整理", type:"報告", url:""}]);
   const links = await fetch("links.txt", {cache:"no-store"}).then(r => r.ok ? r.text() : "").catch(() => "");
+  THUMBS = await fetch("thumbs/index.json", {cache:"no-store"}).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   ITEMS = files.concat(links.split("\n").map(line => {
     const m = line.match(/^(.*?)(https?:\/\/\S+)/);
     if(!m) return null;
