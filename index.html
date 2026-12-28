@@ -109,9 +109,12 @@ render();
 
 /* 自動讀取 files 資料夾與 links.txt */
 async function load(){
-  const files = await fetch(API, {cache:"no-cache"}).then(r => r.ok ? r.json() : Promise.reject())
-    .then(list => list.filter(f => f.type === "file" && /\.html?$/i.test(f.name)).reverse()
-      .map(f => ({title:f.name.replace(/\.html?$/i,""), desc:"HTML 報告", type:"報告", url:"files/" + encodeURIComponent(f.name)})))
+  const fromApi = () => fetch(API, {cache:"no-cache"}).then(r => r.ok ? r.json() : Promise.reject())
+    .then(list => list.filter(f => f.type === "file" && /\.html?$/i.test(f.name)).reverse().map(f => f.name));
+  /* 先讀 Actions 產生的清單，讀不到才呼叫 API */
+  const files = await fetch("thumbs/files.json", {cache:"no-store"}).then(r => r.ok ? r.json() : Promise.reject())
+    .catch(fromApi)
+    .then(names => names.map(name => ({title:name.replace(/\.html?$/i,""), desc:"HTML 報告", type:"報告", url:"files/" + encodeURIComponent(name)})))
     .catch(() => [{title:"報告清單暫時讀不到", desc:"請稍後重新整理", type:"報告", url:""}]);
   const links = await fetch("links.txt", {cache:"no-store"}).then(r => r.ok ? r.text() : "").catch(() => "");
   THUMBS = await fetch("thumbs/index.json", {cache:"no-store"}).then(r => r.ok ? r.json() : {}).catch(() => ({}));
