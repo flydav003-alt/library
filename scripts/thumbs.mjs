@@ -25,6 +25,9 @@ if (fs.existsSync("links.txt")) {
 }
 
 fs.mkdirSync("thumbs/manual", { recursive: true });
+// 報告清單：頁面直接讀這個檔，不必呼叫 GitHub API
+const reports = fs.existsSync("files") ? fs.readdirSync("files").filter(n => /\.html?$/i.test(n)).sort().reverse() : [];
+fs.writeFileSync("thumbs/files.json", JSON.stringify(reports, null, 2));
 const manual = fs.readdirSync("thumbs/manual");
 const map = {};
 const browser = await chromium.launch({
